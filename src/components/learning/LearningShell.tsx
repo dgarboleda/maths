@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ProfilesLink } from "@/components/jugar/ProfilesLink";
+import { SwitchUserButton } from "@/components/jugar/SwitchUserButton";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import {
@@ -79,6 +80,7 @@ export function LearningShell({
                 <ArrowLeft size={16} aria-hidden="true" />
                 Perfiles
               </ProfilesLink>
+              <SwitchUserButton />
             </div>
           </div>
           <nav aria-label="Tu espacio" className={styles.navigation}>
@@ -140,16 +142,19 @@ export function LearningLoadError({ message }: { message: string }) {
     >
       <div className="max-w-lg space-y-4">
         <p role="alert">{message}</p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className={primaryButton}
-        >
-          Volver a cargar
-        </button>
-        <ProfilesLink className="ml-4 underline" childFallback="Volver al inicio">
-          Volver a perfiles
-        </ProfilesLink>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className={primaryButton}
+          >
+            Volver a cargar
+          </button>
+          <ProfilesLink className="underline" childFallback="Volver al inicio">
+            Volver a perfiles
+          </ProfilesLink>
+          <SwitchUserButton />
+        </div>
       </div>
     </main>
   );

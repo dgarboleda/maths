@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/AuthProvider";
+import { getPendingSignOutRedirect } from "@/lib/childEntry";
 import { getFirebase, getFirebaseFunctions } from "@/lib/firebase";
 import type { ChildProfile } from "@/lib/types";
 import { isRetryable } from "./saveErrors";
@@ -55,7 +56,7 @@ export function useLearningData(childId: string) {
   const key = `${parentId ?? ""}/${childId}`;
   const [snapshot, setSnapshot] = useState<Snapshot>(() => empty(""));
   useEffect(() => {
-    if (!authLoading && !user) router.replace("/login");
+    if (!authLoading && !user) router.replace(getPendingSignOutRedirect() ?? "/login");
   }, [authLoading, user, router]);
   useEffect(() => {
     if (!user || !parentId || !childId) return;

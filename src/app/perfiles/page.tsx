@@ -8,6 +8,7 @@ import { signOut, signInWithCustomToken } from "firebase/auth";
 import { childHome, useAuth } from "@/lib/AuthProvider";
 import { getFirebase } from "@/lib/firebase";
 import { confirmChildPin, setChildPin } from "@/lib/pin";
+import { clearChildEntryPath } from "@/lib/childEntry";
 import { Avatar } from "@/components/world/Avatar";
 import { useDialogFocus } from "@/components/world/useDialogFocus";
 import { ChildPinEntry } from "@/components/family/ChildPinEntry";
@@ -251,6 +252,7 @@ function PinDialog({ child, onClose }: { child: ChildDoc; onClose: () => void })
         const { auth } = await getFirebase();
         const { user: childUser } = await signInWithCustomToken(auth, result.token);
         await childUser.getIdTokenResult();
+        clearChildEntryPath();
         router.push(`/jugar/${child.id}`);
         return;
       } catch (err) {

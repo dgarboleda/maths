@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ProfilesLink } from "@/components/jugar/ProfilesLink";
+import { SwitchUserButton } from "@/components/jugar/SwitchUserButton";
 import { getBadge } from "@/lib/badges";
 import { moduleHref, type ModuleDef } from "@/lib/curriculum";
 import { Avatar } from "./Avatar";
@@ -171,6 +172,7 @@ export function WorldTopBar({
           <ProfilesLink className="rounded-full border border-white/15 bg-slate-900/70 px-3 py-2 text-xs font-bold text-slate-200 hover:border-white/40">
             Cambiar de perfil
           </ProfilesLink>
+          <SwitchUserButton variant="pill" />
         </div>
       </div>
     </header>

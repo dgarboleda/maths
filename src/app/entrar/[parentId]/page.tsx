@@ -5,6 +5,7 @@ import { signInWithCustomToken } from "firebase/auth";
 import { useParams, useRouter } from "next/navigation";
 import { getFirebase, getFirebaseFunctions } from "@/lib/firebase";
 import { accessKeyFromHash } from "@/lib/pin";
+import { saveChildEntryPath, setPendingSignOutRedirect } from "@/lib/childEntry";
 import { Avatar } from "@/components/world/Avatar";
 import { useDialogFocus } from "@/components/world/useDialogFocus";
 import { ChildPinEntry } from "@/components/family/ChildPinEntry";
@@ -40,6 +41,7 @@ export default function EntrarPage() {
   const [accessKey, setAccessKey] = useState<string | null>(null);
 
   useEffect(() => {
+    setPendingSignOutRedirect(null);
     let cancelled = false;
     const key = accessKeyFromHash(window.location.hash);
     if (!key) {
@@ -180,6 +182,7 @@ function PinDialog({
       // en la misma caché de Auth que usan tanto `AuthProvider` como
       // Firestore, sin agregar un `setTimeout` a ciegas.
       await user.getIdTokenResult();
+      saveChildEntryPath(parentId, accessKey);
       router.push(`/jugar/${child.id}`);
     } catch (err) {
       const code = (err as { code?: string })?.code ?? "";

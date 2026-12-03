@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { SwitchUserButton } from "@/components/jugar/SwitchUserButton";
 
 export function GameShell({
   icon,
@@ -72,16 +73,19 @@ export function GameShell({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={onToggleSound}
-            aria-pressed={soundOn}
-            aria-label="Efectos de sonido"
-            className="rounded-xl bg-slate-800 p-2.5 text-indigo-200 transition-colors hover:bg-slate-700"
-            title="Efectos de sonido"
-          >
-            <span aria-hidden="true">{soundOn ? "🔊" : "🔇"}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onToggleSound}
+              aria-pressed={soundOn}
+              aria-label="Efectos de sonido"
+              className="rounded-xl bg-slate-800 p-2.5 text-indigo-200 transition-colors hover:bg-slate-700"
+              title="Efectos de sonido"
+            >
+              <span aria-hidden="true">{soundOn ? "🔊" : "🔇"}</span>
+            </button>
+            <SwitchUserButton />
+          </div>
         </div>
       </header>
 
