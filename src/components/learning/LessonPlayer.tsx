@@ -4,7 +4,16 @@ import Link from "next/link";
 import { MathText } from "@/components/MathText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { ArrowRight, BookOpen, Lightbulb } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  Compass,
+  Lightbulb,
+  Sparkles,
+  Trophy,
+} from "lucide-react";
 import {
   currentEvidence,
   currentQuestion,
@@ -19,14 +28,12 @@ import {
   missingAdventureLessons,
   questionsFor,
   STAGE_LABELS,
-  STAR_REWARDS,
-  LESSON_STARS_MAX,
-  lessonStarsEarned,
   type LearningAction,
   type LearningProgress,
   type Lesson,
   type Question,
   type ResponseEvidence,
+  type Stage,
 } from "@/lib/learning/core";
 import {
   useLearningAction,
@@ -35,6 +42,10 @@ import {
 import { useLearningClock } from "@/lib/learning/useLearningClock";
 import { hasHelpContent, lessonScreenHelp } from "@/lib/learning/screenHelp";
 import { relatedFormula } from "@/lib/learning/formulas";
+import {
+  visibleFichaStage,
+  type FichaTabStage,
+} from "@/lib/learning/fichaProgress";
 import { useLearningHelpOpen } from "./LearningHelp";
 import { AnswerResult } from "./AnswerResult";
 import { WrongAnswerDetail } from "./WrongAnswerDetail";
@@ -46,13 +57,11 @@ import {
   SaveNotice,
   secondaryButton,
 } from "./LearningShell";
-import { LearningVisual } from "./LearningVisual";
+import { LessonFichaNav } from "./LessonFichaNav";
+import { ConceptAndLabSheet, WorkedExamplesSheet } from "./LessonConceptSheet";
 import { QuestionFigureSlot } from "./QuestionFigureSlot";
-import { WorkedExample } from "./WorkedExample";
-import { selfExplains } from "@/lib/learning/selfExplanation";
 import { reinforcementPlan } from "@/lib/learning/reinforcement";
-import { hasVisualTutor } from "./tutor/lessons";
-import { OperationDemo, OperationExample, OperationWorkspace, useOperationHelp } from "./Operation";
+import { OperationDemo, OperationWorkspace, useOperationHelp } from "./Operation";
 import { OpenCalculatorButton, useCalculatorTarget } from "./Calculator";
 import {
   lessonProblem,
@@ -62,18 +71,85 @@ import {
   type ArcadeSession,
 } from "@/lib/minigames/lessonExercise";
 
-// El tutor solo se descarga en las clases que lo incluyen y en el navegador:
-// recuerda la escena en localStorage y reproduce audio.
-const VisualTutor = dynamic(
-  () => import("./VisualTutor").then((module) => module.VisualTutor),
-  { ssr: false, loading: () => <p role="status">Preparando el tutor visual…</p> },
-);
 const LessonArcade = dynamic(
   () => import("./LessonArcade").then((module) => module.LessonArcade),
   { ssr: false, loading: () => <p role="status">Preparando la partida…</p> },
 );
 
 type RequestedStage = "practice" | "review" | null;
+
+const STAGE_THEME: Record<
+  Exclude<Stage, "class" | "examples" | "summary">,
+  {
+    badge: string;
+    card: string;
+    pill: string;
+    stepActive: string;
+    cta: string;
+    subtitle: string;
+  }
+> = {
+  diagnostic: {
+    badge: "Calentamiento rápido",
+    card: "border-cyan-400/30 bg-slate-900",
+    pill: "border-cyan-300/30 bg-cyan-300/15 text-cyan-200",
+    stepActive: "border-cyan-300 bg-cyan-300 text-slate-950",
+    cta: primaryButton,
+    subtitle: "3 preguntas breves para explorar qué ya recuerdas.",
+  },
+  guided: {
+    badge: "Práctica Guiada · Paso a paso",
+    card: "border-sky-400/35 bg-gradient-to-b from-sky-950/25 to-slate-900",
+    pill: "border-sky-300/35 bg-sky-300/15 text-sky-200",
+    stepActive: "border-sky-300 bg-sky-300 text-slate-950",
+    cta: primaryButton,
+    subtitle: "Resuelve con pistas visibles y el apoyo paso a paso.",
+  },
+  practice: {
+    badge: "¡Ahora Tú Solo!",
+    card: "border-amber-400/35 bg-gradient-to-b from-amber-950/20 to-slate-900",
+    pill: "border-amber-300/35 bg-amber-300/15 text-amber-200",
+    stepActive: "border-amber-300 bg-amber-300 text-slate-950",
+    cta: "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-300 px-5 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-amber-200 disabled:cursor-wait disabled:opacity-50",
+    subtitle: "Practica con menos ayudas; si te atascas, puedes pedir una pista.",
+  },
+  check: {
+    badge: "Comprueba lo que sabes · ⭐ 4 estrellas",
+    card: "border-violet-400/35 bg-gradient-to-b from-violet-950/25 to-slate-900",
+    pill: "border-violet-300/35 bg-violet-300/15 text-violet-200",
+    stepActive: "border-violet-300 bg-violet-300 text-slate-950",
+    cta: primaryButton,
+    subtitle: "Demuestra tu dominio de forma autónoma. Al terminar revisaremos cada respuesta.",
+  },
+  application: {
+    badge: "Desafío Maestro · Reto Final",
+    card: "border-rose-400/40 bg-gradient-to-b from-rose-950/30 to-slate-900",
+    pill: "border-rose-300/40 bg-rose-300/15 text-rose-200",
+    stepActive: "border-rose-300 bg-rose-300 text-slate-950",
+    cta: "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-rose-300 px-5 py-3 text-sm font-bold text-slate-950 transition-colors hover:bg-rose-200 disabled:cursor-wait disabled:opacity-50",
+    subtitle: "Aplica lo aprendido a una situación real para completar la ficha.",
+  },
+  review: {
+    badge: "Repaso diferido · ⭐ 2 estrellas",
+    card: "border-emerald-400/35 bg-gradient-to-b from-emerald-950/25 to-slate-900",
+    pill: "border-emerald-300/35 bg-emerald-300/15 text-emerald-200",
+    stepActive: "border-emerald-300 bg-emerald-300 text-slate-950",
+    cta: primaryButton,
+    subtitle: "Comprueba qué recuerdas con problemas nuevos después de varios días.",
+  },
+};
+
+const VISIBLE_STAGE_HEADINGS: Record<Stage, string> = {
+  diagnostic: "Calentamiento",
+  class: "1. Conceptos y Lab",
+  examples: "2. Ejemplos paso a paso",
+  guided: "3. Práctica Guiada",
+  practice: "4. ¡Ahora Tú Solo!",
+  check: "Comprueba",
+  application: "6. Reto Final",
+  summary: "Tu avance en la ficha",
+  review: STAGE_LABELS.review,
+};
 
 /** `lesson` llega del servidor: el navegador no carga el catálogo completo. */
 export function LessonPlayer({
@@ -91,6 +167,7 @@ export function LessonPlayer({
   const now = useLearningClock();
   const mutation = useLearningAction(data.parentId, childId);
   const [launched, setLaunched] = useState(false);
+  const [diagnosticRequested, setDiagnosticRequested] = useState(false);
   const { session: arcadeSession } = useMemo(() => ({ lessonId, session: createArcadeSession() }), [lessonId]);
   const saved = data.progress[lessonId];
   const confirmed =
@@ -101,10 +178,11 @@ export function LessonPlayer({
     confirmed && confirmed.revision > (saved?.revision ?? 0)
       ? confirmed
       : (saved ?? (lesson ? initialProgress(lesson) : undefined));
+  const visibleStage = progress ? visibleFichaStage(progress, diagnosticRequested) : undefined;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     heading.current?.focus();
-  }, [progress?.stage, progress?.index]);
+  }, [visibleStage, progress?.index]);
   if (data.loading) return <LearningLoading />;
   if (data.error || !data.child)
     return (
@@ -112,49 +190,110 @@ export function LessonPlayer({
         message={data.error ?? "No encontramos este perfil."}
       />
     );
-  if (!lesson || !progress)
+  if (!lesson || !progress || !visibleStage)
     return (
       <LearningLoadError message="Esta clase no está disponible. Vuelve a tu biblioteca para elegir otra." />
     );
   const run = (action: LearningAction) =>
     mutation.run(lesson.id, progress.revision, action);
-  const question = currentQuestion(lesson, progress);
-  const evidence = currentEvidence(lesson, progress);
+  const showingQuestionStage = !["class", "examples", "summary"].includes(visibleStage);
+  const question = showingQuestionStage ? currentQuestion(lesson, progress) : undefined;
+  const evidence = showingQuestionStage ? currentEvidence(lesson, progress) : undefined;
   const requestedAvailable =
     requestedStage !== "review" ||
     (progress.reviewDueAt !== null && progress.reviewDueAt <= now);
-  const helpIsAssistance = question && ["diagnostic", "check", "review"].includes(progress.stage) &&
+  const helpIsAssistance = question && ["diagnostic", "check", "review"].includes(visibleStage) &&
     !evidence?.correct && !evidence?.revealed && !(evidence && evidence.attempts > 0) && !evidence?.hintsUsed;
-  const help = lessonScreenHelp(lesson, progress, question);
+  const help = lessonScreenHelp(
+    lesson,
+    visibleStage === progress.stage ? progress : { ...progress, stage: visibleStage, index: 0 },
+    question,
+    { allSections: true },
+  );
+
+  async function handleSelectTab(stage: FichaTabStage) {
+    if (!lesson || !progress) return;
+    setDiagnosticRequested(false);
+    setLaunched(true);
+    if (stage === "class" && progress.revision === 0 && progress.stage === "diagnostic") {
+      heading.current?.focus();
+      return;
+    }
+    if (stage === progress.stage && !requestedStage) {
+      heading.current?.focus();
+      return;
+    }
+    await run({ kind: "begin", stage });
+  }
+
+  async function handleOpenDiagnostic() {
+    if (!progress) return;
+    setDiagnosticRequested(true);
+    setLaunched(true);
+    if (progress.stage !== "diagnostic") {
+      await run({ kind: "begin", stage: "diagnostic" });
+    } else {
+      heading.current?.focus();
+    }
+  }
+
+  async function handleContinueToExamples() {
+    if (!lesson || !progress) return;
+    setDiagnosticRequested(false);
+    setLaunched(true);
+    if (progress.classCompleted) {
+      await run({ kind: "begin", stage: "examples" });
+      return;
+    }
+    const actions: LearningAction[] =
+      progress.stage === "class"
+        ? Array.from({ length: Math.max(1, lesson.sections.length - progress.index) }, () => ({ kind: "next" as const }))
+        : [
+            { kind: "begin", stage: "class" },
+            ...Array.from({ length: lesson.sections.length }, () => ({ kind: "next" as const })),
+          ];
+    await mutation.runSequence(lesson.id, progress.revision, actions);
+  }
+
+  async function handleContinueToGuided() {
+    if (!lesson || !progress) return;
+    setDiagnosticRequested(false);
+    setLaunched(true);
+    if (progress.examplesCompleted) {
+      await run({ kind: "begin", stage: "guided" });
+      return;
+    }
+    const actions: LearningAction[] =
+      progress.stage === "examples"
+        ? Array.from({ length: Math.max(1, lesson.examples.length - progress.index) }, () => ({ kind: "next" as const }))
+        : [
+            { kind: "begin", stage: "examples" },
+            ...Array.from({ length: lesson.examples.length }, () => ({ kind: "next" as const })),
+          ];
+    await mutation.runSequence(lesson.id, progress.revision, actions);
+  }
+
   return (
     <LearningShell
       childId={childId}
       title={lesson.title}
-      eyebrow="Una idea que puedes comprender y usar"
+      eyebrow="Ficha interactiva · Una idea que puedes comprender y usar"
       help={requestedStage && !launched ? undefined : help}
       helpDisabled={mutation.blocked}
       onHelpOpen={!(requestedStage && !launched) && hasHelpContent(help) && question && helpIsAssistance
         ? () => run({ kind: "hint", questionId: question.id }) : undefined}
     >
-      <Link
-        href={`/jugar/${childId}/aprende`}
-        className="mb-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-cyan-200 underline underline-offset-4"
-      >
-        <BookOpen size={16} aria-hidden="true" />
-        Todas las clases
-      </Link>
-      <p className="max-w-3xl leading-relaxed text-slate-300">
-        Al terminar podrás:{" "}
-        {lesson.objective.charAt(0).toLowerCase() + lesson.objective.slice(1)}
-      </p>
-      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-cyan-100">
-        {lesson.purpose}
-      </p>
-      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-300/10 px-3 py-1 text-sm font-semibold text-amber-200">
-        <span aria-hidden="true">⭐</span>
-        {`Estrellas de esta clase: ${lessonStarsEarned(progress)} de ${LESSON_STARS_MAX}. ${STAR_REWARDS.lesson} al terminarla, ${STAR_REWARDS.lessonCheck} al superar la comprobación sin ayuda y ${STAR_REWARDS.lessonRetained} al superar el repaso.`}
-      </p>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="space-y-6">
+        <LessonFichaNav
+          childId={childId}
+          lesson={lesson}
+          progress={progress}
+          activeStage={visibleStage}
+          disabled={mutation.blocked}
+          onSelectTab={(stage) => void handleSelectTab(stage)}
+          onOpenDiagnostic={() => void handleOpenDiagnostic()}
+        />
+
         <div className="min-w-0">
           <SaveNotice
             busy={mutation.busy}
@@ -162,8 +301,8 @@ export function LessonPlayer({
             retry={mutation.retry}
           />
           {requestedStage && !launched ? (
-            <section className="space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-6">
-              <h2 className="text-xl font-bold">
+            <section className="space-y-4 rounded-3xl border border-amber-300/30 bg-slate-900 p-6">
+              <h2 className="font-display text-xl font-bold text-white">
                 {requestedStage === "practice"
                   ? "Practica esta idea a tu ritmo"
                   : "Recupera lo aprendido"}
@@ -198,88 +337,38 @@ export function LessonPlayer({
               </div>
             </section>
           ) : (
-            <>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2
                   ref={heading}
                   tabIndex={-1}
-                  className="text-lg font-bold text-cyan-200 outline-none"
+                  className="font-display text-xl font-bold text-cyan-200 outline-none sm:text-2xl"
                 >
-                  {STAGE_LABELS[progress.stage]}
+                  {VISIBLE_STAGE_HEADINGS[visibleStage]}
                 </h2>
-                <span className="text-xs text-slate-400">
+                <span className="rounded-full border border-white/10 bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-300">
                   {learningStatus(progress)}
                 </span>
               </div>
-              {progress.stage === "class" && (
-                <section className="space-y-5 rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-7">
-                  <p className="text-xs text-slate-400">
-                    Idea {progress.index + 1} de {lesson.sections.length}
-                  </p>
-                  <h3 className="text-2xl font-bold">
-                    {lesson.sections[progress.index].title}
-                  </h3>
-                  {lesson.sections[progress.index].paragraphs.map(
-                    (paragraph) => (
-                      <p
-                        key={paragraph}
-                        className="max-w-prose text-pretty leading-relaxed text-slate-200"
-                      >
-                        <MathText text={paragraph} />
-                      </p>
-                    ),
-                  )}
-                  <p className="overflow-x-auto rounded-xl bg-slate-950 p-4 text-lg font-semibold text-cyan-200">
-                    <MathText text={lesson.sections[progress.index].formula} />
-                  </p>
-                  <LearningVisual key={lesson.visual} kind={lesson.visual} />
-                  {progress.index === 0 && hasVisualTutor(lesson.id) && (
-                    <VisualTutor key={lesson.id} lessonId={lesson.id} autoStart />
-                  )}
-                  <button
-                    disabled={mutation.blocked}
-                    onClick={() => void run({ kind: "next" })}
-                    className={primaryButton}
-                  >
-                    {progress.index + 1 < lesson.sections.length
-                      ? "Continuar la explicación"
-                      : "Ver cómo se resuelve"}
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </button>
-                </section>
+
+              {visibleStage === "class" && (
+                <ConceptAndLabSheet
+                  childId={childId}
+                  lesson={lesson}
+                  disabled={mutation.blocked}
+                  onContinueToExamples={() => void handleContinueToExamples()}
+                />
               )}
-              {progress.stage === "examples" && (
-                <section className="space-y-5 rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-7">
-                  <p className="text-xs text-slate-400">
-                    Ejemplo {progress.index + 1} de {lesson.examples.length}
-                  </p>
-                  <h3 className="text-xl font-bold">
-                    <MathText text={lesson.examples[progress.index].prompt} />
-                  </h3>
-                  {lesson.examples[progress.index].column ? (
-                    <OperationExample key={progress.index} spec={lesson.examples[progress.index].column!} />
-                  ) : (
-                  <WorkedExample
-                    key={progress.index}
-                    example={lesson.examples[progress.index]}
-                    explain={selfExplains(lesson, progress.index)}
-                  />
-                  )}
-                  <p className="rounded-xl bg-emerald-950/40 p-4 text-emerald-100">
-                    <MathText text={lesson.examples[progress.index].conclusion} />
-                  </p>
-                  <button
-                    disabled={mutation.blocked}
-                    onClick={() => void run({ kind: "next" })}
-                    className={primaryButton}
-                  >
-                    {progress.index + 1 < lesson.examples.length
-                      ? "Otro ejemplo razonado"
-                      : "Ahora, hazlo con ayuda"}
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </button>
-                </section>
+
+              {visibleStage === "examples" && (
+                <WorkedExamplesSheet
+                  lesson={lesson}
+                  disabled={mutation.blocked}
+                  onBackToConcepts={() => void handleSelectTab("class")}
+                  onContinueToGuided={() => void handleContinueToGuided()}
+                />
               )}
+
               {question && (
                 <QuestionActivity
                   key={`${lesson.id}:${progress.stage}:${progress.checkForm}:${progress.index}`}
@@ -290,9 +379,11 @@ export function LessonPlayer({
                   arcadeSession={arcadeSession}
                   disabled={mutation.blocked}
                   run={run}
+                  onReturnToConcepts={() => void handleSelectTab("class")}
                 />
               )}
-              {progress.stage === "summary" && (
+
+              {visibleStage === "summary" && (
                 <LessonSummary
                   childId={childId}
                   lesson={lesson}
@@ -304,84 +395,9 @@ export function LessonPlayer({
                   disabled={mutation.blocked}
                 />
               )}
-            </>
+            </div>
           )}
         </div>
-        <aside className="space-y-5 self-start lg:sticky lg:top-6">
-          <section
-            aria-label="Herramientas de la clase"
-            className="space-y-3 rounded-2xl border border-slate-700 bg-slate-900 p-4"
-          >
-            <h2 className="font-bold">Tu recorrido</h2>
-            <p className="text-sm text-slate-300">
-              Puedes volver a la explicación o demostrar lo que ya sabes.
-            </p>
-            {(
-              ["class", "examples", "guided", "practice", "check"] as const
-            ).map((stage, index) => (
-              <button
-                key={stage}
-                type="button"
-                disabled={mutation.blocked}
-                aria-current={progress.stage === stage ? "step" : undefined}
-                onClick={async () => {
-                  if (await run({ kind: "begin", stage })) setLaunched(true);
-                }}
-                className={`${progress.stage === stage ? primaryButton : secondaryButton} w-full justify-start text-left`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="mr-1 font-mono text-xs"
-                >
-                  0{index + 1}
-                </span>
-                {STAGE_LABELS[stage]}
-                {stage === "check" ? " lo que sé" : ""}
-              </button>
-            ))}
-            <p className="text-xs leading-relaxed text-slate-400">
-              La comprobación registra la primera respuesta de cada problema.
-              Las ayudas siguen disponibles y se distinguen del trabajo
-              autónomo.
-            </p>
-          </section>
-          {lesson.prerequisites.length > 0 && (
-            <section className="rounded-2xl border border-slate-700 bg-slate-900 p-4">
-              <h2 className="font-bold">Si necesitas las bases</h2>
-              <ul className="mt-3 space-y-3">
-                {lesson.prerequisites.map((id) => (
-                  <li key={id}>
-                    <Link
-                      className="text-sm text-cyan-200 underline underline-offset-4"
-                      href={`/jugar/${childId}/aprende/${id}`}
-                    >
-                      {getLessonSummary(id)?.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          {!["check", "review"].includes(progress.stage) && (
-            <details className="rounded-2xl border border-slate-700 bg-slate-900 p-4">
-              <summary className="flex min-h-11 cursor-pointer items-center font-bold">
-                Palabras de esta clase
-              </summary>
-              <dl className="mt-4 space-y-3">
-                {lesson.vocabulary.map((word) => (
-                  <div key={word.term}>
-                    <dt className="text-sm font-bold text-cyan-200">
-                      <MathText text={word.term} />
-                    </dt>
-                    <dd className="mt-1 text-sm text-slate-300">
-                      <MathText text={word.meaning} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
-          )}
-        </aside>
       </div>
     </LearningShell>
   );
@@ -395,6 +411,7 @@ export function QuestionActivity({
   arcadeSession,
   disabled,
   run,
+  onReturnToConcepts,
 }: {
   lesson: Lesson;
   question: Question;
@@ -403,6 +420,7 @@ export function QuestionActivity({
   arcadeSession?: ArcadeSession;
   disabled: boolean;
   run: (action: LearningAction) => Promise<boolean>;
+  onReturnToConcepts?: () => void;
 }) {
   const [response, setResponse] = useState(evidence?.response ?? "");
   const [explanationOpen, setExplanationOpen] = useState(false);
@@ -425,15 +443,12 @@ export function QuestionActivity({
   const paused = manuallyPaused || errorPaused || helpOpen;
   const assessment = ["diagnostic", "check", "review"].includes(progress.stage);
   const silentCheck = ["check", "review"].includes(progress.stage);
-  // Tras un error en la práctica, la fórmula del tema que más se relaciona
-  // con el enunciado (nunca en el punto de partida ni en comprobaciones).
   const related = !silentCheck && progress.stage !== "diagnostic" ? relatedFormula(lesson.id, question.prompt) : undefined;
   const locked = Boolean(
     evidence?.correct ||
       evidence?.revealed ||
       (assessment && evidence && evidence.attempts > 0),
   );
-  // La calculadora global puede pasar su resultado a la respuesta escrita.
   const calculatorReady = question.format !== "choice" && !column && !locked && !arcade && !disabled;
   useCalculatorTarget(
     ["tu respuesta"],
@@ -445,8 +460,6 @@ export function QuestionActivity({
   );
   const showSolution =
     evidence?.revealed || (!silentCheck && evidence?.correct);
-  // Opción múltiple fuera de las comprobaciones: tras un fallo, una pista;
-  // tras dos, el desarrollo (el servidor aplica la misma regla).
   const choiceRetry: "hint" | "reveal" | null =
     !assessment && question.format === "choice" && evidence && evidence.attempts > 0 && !evidence.correct && !evidence.revealed
       ? evidence.attempts >= 2
@@ -458,6 +471,15 @@ export function QuestionActivity({
   const canNext = assessment
     ? Boolean(evidence && evidence.attempts > 0)
     : Boolean(evidence?.correct || evidence?.revealed);
+
+  const stageQuestions = questionsFor(lesson, progress);
+  const theme =
+    STAGE_THEME[progress.stage as Exclude<Stage, "class" | "examples" | "summary">] ??
+    STAGE_THEME.guided;
+  const showIncorrectField =
+    !silentCheck && Boolean(evidence && !evidence.correct && evidence.attempts > 0);
+  const showCorrectField = !silentCheck && Boolean(evidence?.correct);
+
   const answerForm = (
     <form
       onSubmit={(event) => {
@@ -480,32 +502,41 @@ export function QuestionActivity({
         </legend>
         <QuestionFigureSlot question={question} />
         {question.choices ? (
-          <div className="space-y-2">
-            {question.choices.map((option) => (
-              <label
-                key={option.id}
-                className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border p-3 ${response === option.id ? "border-cyan-300 bg-cyan-950/50" : "border-slate-600 bg-slate-950"}`}
-              >
-                <input
-                  type="radio"
-                  name={`answer-${question.id}`}
-                  value={option.id}
-                  checked={response === option.id}
-                  onChange={() => setResponse(option.id)}
-                  className="mt-1 accent-cyan-300"
-                />
-                <span className="text-sm leading-relaxed">
-                  <MathText text={option.label} />
-                </span>
-              </label>
-            ))}
+          <div className="space-y-2.5">
+            {question.choices.map((option) => {
+              const selected = response === option.id;
+              const choiceTone =
+                selected && showCorrectField
+                  ? "border-emerald-400 bg-emerald-950/45 text-emerald-50"
+                  : selected && showIncorrectField
+                    ? "border-rose-400 bg-rose-950/35 text-rose-50"
+                    : selected
+                      ? "border-cyan-300 bg-cyan-950/50 text-white"
+                      : "border-slate-700 bg-slate-950/90 text-slate-200 hover:border-slate-500";
+              return (
+                <label
+                  key={option.id}
+                  className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${choiceTone}`}
+                >
+                  <input
+                    type="radio"
+                    name={`answer-${question.id}`}
+                    value={option.id}
+                    checked={selected}
+                    onChange={() => setResponse(option.id)}
+                    className="mt-1 accent-cyan-300"
+                  />
+                  <span className="text-sm leading-relaxed">
+                    <MathText text={option.label} />
+                  </span>
+                </label>
+              );
+            })}
           </div>
         ) : column ? (
           <OperationWorkspace
             questionId={question.id}
             spec={column}
-            // Con ayuda y en la práctica, una fila por paso; al comprobar y
-            // repasar, la galera en blanco.
             mode={progress.stage === "guided" ? "guided" : progress.stage === "practice" ? "free" : "open"}
             response={response}
             onChange={(value) => {
@@ -521,7 +552,7 @@ export function QuestionActivity({
           <div>
             <label
               htmlFor={`response-${question.id}`}
-              className="mb-2 block text-sm text-slate-300"
+              className="mb-2 block text-sm font-semibold text-slate-200"
             >
               Tu respuesta{question.unit ? ` (${question.unit})` : ""}
             </label>
@@ -533,10 +564,18 @@ export function QuestionActivity({
                 setResponse(e.target.value);
                 setFormatError(null);
               }}
-              aria-invalid={formatError !== null}
+              aria-invalid={formatError !== null || showIncorrectField}
               maxLength={64}
               aria-describedby={`format-${question.id}`}
-              className="min-h-12 w-full rounded-xl border border-slate-500 bg-slate-950 px-4 text-lg text-white focus:border-cyan-300 focus:outline-2 focus:outline-cyan-300"
+              className={`min-h-12 w-full rounded-xl border px-4 text-lg font-semibold text-white transition-colors focus:outline-2 focus:outline-cyan-300 ${
+                showCorrectField
+                  ? "border-emerald-400 bg-emerald-950/30"
+                  : showIncorrectField
+                    ? "border-rose-400 bg-rose-950/25"
+                    : formatError
+                      ? "border-amber-400 bg-slate-950"
+                      : "border-slate-500 bg-slate-950 focus:border-cyan-300"
+              }`}
             />
             <p
               id={`format-${question.id}`}
@@ -555,7 +594,7 @@ export function QuestionActivity({
       )}
       {!locked && !(column && progress.stage === "guided") && choiceRetry !== "reveal" && (
         <button
-          className={primaryButton}
+          className={theme.cta}
           disabled={disabled || (arcade && paused) || !response.trim() || choiceRetry === "hint"}
           type="submit"
         >
@@ -601,19 +640,65 @@ export function QuestionActivity({
       return run({ kind: "answer", questionId: question.id, response: String(value) });
     },
   } : null;
+
   return (
-    <section className="space-y-5 rounded-2xl border border-slate-700 bg-slate-900 p-5 sm:p-7">
-      <p className="text-xs text-slate-400">
-        Actividad {progress.index + 1} de{" "}
-        {questionsFor(lesson, progress).length} ·{" "}
-        {question.intent === "concept"
-          ? "Comprender"
-          : question.intent === "transfer"
-            ? "Usar en otra situación"
-            : question.format === "step"
-              ? "Completar un paso"
-              : "Resolver"}
-      </p>
+    <section className={`space-y-5 rounded-3xl border p-5 sm:p-7 ${theme.card}`}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-bold ${theme.pill}`}>
+              {progress.stage === "application" ? (
+                <Trophy size={13} aria-hidden="true" />
+              ) : (
+                <Sparkles size={13} aria-hidden="true" />
+              )}
+              {theme.badge}
+            </span>
+            <span className="text-xs font-semibold text-slate-400">
+              Actividad {progress.index + 1} de {stageQuestions.length} ·{" "}
+              {question.intent === "concept"
+                ? "Comprender"
+                : question.intent === "transfer"
+                  ? "Usar en otra situación"
+                  : question.format === "step"
+                    ? "Completar un paso"
+                    : "Resolver"}
+            </span>
+          </div>
+          <p className="text-xs text-slate-300">{theme.subtitle}</p>
+        </div>
+
+        {stageQuestions.length > 1 && (
+          <ol aria-label="Avance de actividades en esta etapa" className="flex flex-wrap items-center gap-1.5">
+            {stageQuestions.map((item, idx) => {
+              const itemEv = progress.responses[evidenceKey(progress.stage, item)];
+              const done = assessment
+                ? (itemEv?.attempts ?? 0) > 0
+                : Boolean(itemEv?.correct || itemEv?.revealed);
+              const current = idx === progress.index;
+              return (
+                <li
+                  key={item.id}
+                  aria-current={current ? "step" : undefined}
+                  className={`grid size-7 place-items-center rounded-full border text-xs font-bold tabular-nums ${
+                    current
+                      ? theme.stepActive
+                      : done
+                        ? "border-emerald-400/50 bg-emerald-400/20 text-emerald-200"
+                        : "border-white/15 bg-slate-950/60 text-slate-400"
+                  }`}
+                >
+                  {done && !current ? <Check size={13} strokeWidth={3} aria-hidden="true" /> : idx + 1}
+                  <span className="sr-only">
+                    {current ? " (actual)" : done ? " (completada)" : " (pendiente)"}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+
       {progress.stage === "practice" && problem && writing && (
         <button
           type="button"
@@ -625,30 +710,40 @@ export function QuestionActivity({
         </button>
       )}
       {progress.stage === "diagnostic" && (
-        <div className="rounded-xl bg-cyan-950/40 p-4 text-sm text-cyan-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-cyan-300/25 bg-cyan-950/35 p-4 text-sm text-cyan-100">
           <p>
-            Son tres preguntas para encontrar un buen punto de partida. No
-            otorgan dominio de un tema. Puedes ir directamente a la explicación.
+            Son tres preguntas rápidas para encontrar tu punto de partida. No
+            cuentan como nota; puedes volver a los conceptos cuando quieras.
           </p>
           <button
-            className="mt-2 min-h-11 font-bold underline"
+            type="button"
+            className={secondaryButton}
             disabled={disabled}
-            onClick={() => void run({ kind: "begin", stage: "class" })}
+            onClick={() => {
+              if (onReturnToConcepts) onReturnToConcepts();
+              else void run({ kind: "begin", stage: "class" });
+            }}
           >
             Ir a la clase
           </button>
         </div>
       )}
       {progress.stage === "application" && (
-        <p className="rounded-xl bg-indigo-950/50 p-4 text-sm text-indigo-100">
-          Tu decisión en la ciudad: aplica lo que aprendiste. Puedes consultar
-          las ayudas para completar el recorrido.
-        </p>
+        <div className="flex items-start gap-2.5 rounded-2xl border border-rose-300/30 bg-rose-950/35 p-4 text-sm text-rose-100">
+          <Compass size={18} className="mt-0.5 shrink-0 text-rose-200" aria-hidden="true" />
+          <p>
+            Tu decisión en la ciudad: integra todo lo aprendido en la ficha para
+            resolver este reto final. Puedes consultar las ayudas si lo necesitas.
+          </p>
+        </div>
       )}
       {progress.stage === "guided" && (
-        <p className="rounded-xl bg-cyan-950/40 p-4 text-sm text-cyan-100">
-          <strong>Vamos paso a paso.</strong> <MathText text={hints[0]} />
-        </p>
+        <div className="flex items-start gap-2.5 rounded-2xl border border-sky-300/30 bg-sky-950/40 p-4 text-sm text-sky-100">
+          <Lightbulb size={18} className="mt-0.5 shrink-0 text-sky-200" aria-hidden="true" />
+          <p>
+            <strong>Guía paso a paso:</strong> <MathText text={hints[0]} />
+          </p>
+        </div>
       )}
       {arcade && exercise ? (
         <div className="space-y-4">
@@ -656,11 +751,11 @@ export function QuestionActivity({
             <p className="text-sm text-cyan-100">Aciertos anteriores en esta práctica: {exercise.round}. El reto se adapta a tu avance.</p>
           )}
           {!canNext && game === "cohete" && (
-                <label className="flex min-h-11 items-center gap-2 text-sm text-slate-200">
-                  <input type="checkbox" checked={timed} disabled={disabled}
-                    onChange={(event) => setTimed(event.target.checked)} />
-                  Reto con tiempo (opcional)
-                </label>
+            <label className="flex min-h-11 items-center gap-2 text-sm text-slate-200">
+              <input type="checkbox" checked={timed} disabled={disabled}
+                onChange={(event) => setTimed(event.target.checked)} />
+              Reto con tiempo (opcional)
+            </label>
           )}
           {paused && !canNext && (
             <p role="status" className="rounded-xl bg-cyan-950/50 p-4 text-cyan-100">
@@ -694,42 +789,49 @@ export function QuestionActivity({
         {evidence &&
           evidence.attempts > 0 &&
           (silentCheck ? (
-            <p className="rounded-xl bg-slate-800 p-4 text-slate-200">
+            <p className="rounded-2xl border border-violet-300/25 bg-slate-800/90 p-4 text-sm text-slate-200">
               Respuesta registrada. Al terminar podrás revisar el razonamiento y
               las ayudas que necesitaste.
             </p>
           ) : evidence.correct ? (
-            <p className="rounded-xl bg-emerald-950/50 p-4 text-emerald-100">
-              Tu respuesta es correcta. Revisa por qué funciona.
-            </p>
+            <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-400/40 bg-emerald-950/50 p-4 text-emerald-100">
+              <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-300" aria-hidden="true" />
+              <p className="text-sm font-semibold">
+                ¡Completado! Tu respuesta es correcta. Revisa por qué funciona.
+              </p>
+            </div>
           ) : (
-            <div className="space-y-2 rounded-xl bg-amber-950/40 p-4 text-amber-100">
-              <p><MathText text={errorFeedback(question, evidence.response ?? "")} /></p>
+            <div className="space-y-2.5 rounded-2xl border border-rose-400/35 bg-rose-950/35 p-4 text-rose-100">
+              <p className="text-sm leading-relaxed"><MathText text={errorFeedback(question, evidence.response ?? "")} /></p>
               {related && (
-                <div className="rounded-lg border border-amber-300/30 bg-slate-950/60 p-3">
+                <div className="rounded-xl border border-amber-300/30 bg-slate-950/75 p-3">
                   <p className="text-xs font-bold uppercase tracking-wide text-amber-200">Fórmula que puede ayudarte · {related.name}</p>
                   <p className="mt-1 text-lg text-amber-50"><MathText text={related.expression} /></p>
                   {related.legend && <p className="mt-1 text-xs text-amber-100/80"><MathText text={related.legend} /></p>}
                 </div>
               )}
               {evidence.attempts >= 2 && (
-                <p className="text-sm">
-                  Puedes volver a la clase o revisar el desarrollo. Después
-                  habrá otra oportunidad de practicar.
+                <p className="text-xs text-rose-200/90">
+                  Puedes revisar los conceptos arriba o ver el desarrollo paso a paso.
                 </p>
               )}
             </div>
           ))}
         {Boolean(evidence?.hintsUsed) && (
-          <p className="mt-3 rounded-xl border border-cyan-300/30 bg-cyan-950/40 p-4 text-sm text-cyan-100">
-            <Lightbulb className="mb-2" size={18} aria-hidden="true" />
-            <MathText text={hints[(evidence?.hintsUsed ?? 1) - 1]} />
-          </p>
+          <div className="mt-3 flex items-start gap-2.5 rounded-2xl border border-cyan-300/30 bg-cyan-950/40 p-4 text-sm text-cyan-100">
+            <Lightbulb className="mt-0.5 shrink-0 text-cyan-200" size={18} aria-hidden="true" />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-cyan-200">
+                Pista {evidence?.hintsUsed} de 3
+              </p>
+              <p className="mt-1 leading-relaxed"><MathText text={hints[(evidence?.hintsUsed ?? 1) - 1]} /></p>
+            </div>
+          </div>
         )}
       </div>
       {showSolution && (
-        <div className="rounded-xl border border-slate-600 bg-slate-950 p-4">
-          <h3 className="font-bold text-cyan-200">El razonamiento</h3>
+        <div className="rounded-2xl border border-emerald-400/30 bg-slate-950/90 p-5">
+          <h3 className="font-display font-bold text-emerald-200">El razonamiento paso a paso</h3>
           {column && (
             <div className="mt-3">
               <OperationDemo spec={column} initialStep={Infinity} />
@@ -773,10 +875,10 @@ export function QuestionActivity({
       {canNext && (
         <button
           disabled={disabled}
-          className={primaryButton}
+          className={theme.cta}
           onClick={() => void run({ kind: "next" })}
         >
-          {progress.index + 1 < questionsFor(lesson, progress).length
+          {progress.index + 1 < stageQuestions.length
             ? "Siguiente actividad"
             : progress.stage === "check"
               ? "Ver mi comprobación y aplicar"
@@ -784,12 +886,12 @@ export function QuestionActivity({
           <ArrowRight size={16} aria-hidden="true" />
         </button>
       )}
-      <div className="border-t border-slate-700 pt-4">
+      <div className="border-t border-white/10 pt-4">
         <button
           type="button"
           disabled={disabled}
           aria-expanded={explanationOpen}
-          className="min-h-11 text-sm font-bold text-cyan-200 underline"
+          className="min-h-11 text-sm font-bold text-cyan-200 underline underline-offset-4"
           onClick={async () => {
             if (
               !explanationOpen &&
@@ -805,11 +907,14 @@ export function QuestionActivity({
           Consultar la explicación sin salir
         </button>
         {explanationOpen && (
-          <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-300">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {lesson.sections.map((section) => (
-              <div key={section.title}>
+              <div
+                key={section.title}
+                className="rounded-xl border border-white/10 bg-slate-950/80 p-3.5 text-sm leading-relaxed text-slate-300"
+              >
                 <p className="font-bold text-white">{section.title}</p>
-                <p><MathText text={section.paragraphs[0]} /></p>
+                <p className="mt-1"><MathText text={section.paragraphs[0]} /></p>
                 <p className="mt-2 font-semibold text-cyan-200">
                   <MathText text={section.formula} />
                 </p>
@@ -866,17 +971,20 @@ function LessonSummary({
     mastered,
   });
   return (
-    <section className="space-y-5 rounded-2xl border border-cyan-300/30 bg-slate-900 p-5 sm:p-7">
-      <p className="text-sm font-bold text-cyan-200">
-        {learningStatus(progress)}
-      </p>
-      <h3 className="text-2xl font-bold">
+    <section className="space-y-5 rounded-3xl border border-emerald-400/35 bg-gradient-to-b from-emerald-950/25 to-slate-900 p-5 sm:p-7">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/35 bg-emerald-300/15 px-3 py-1 text-xs font-bold text-emerald-200">
+          <Trophy size={14} aria-hidden="true" />
+          {learningStatus(progress)}
+        </span>
+      </div>
+      <h3 className="font-display text-2xl font-bold text-white">
         Una idea más para transformar la ciudad
       </h3>
       <p className="leading-relaxed text-slate-200">{lesson.outcome}</p>
       {result && (
-        <div className="rounded-xl border border-slate-600 bg-slate-950 p-4">
-          <p className="font-bold">
+        <div className="rounded-2xl border border-slate-700 bg-slate-950/85 p-4">
+          <p className="font-bold text-white">
             {result.correct} de {result.total} respuestas autónomas en{" "}
             {stage === "review" ? "el repaso" : "la última comprobación"}
           </p>
@@ -888,14 +996,14 @@ function LessonSummary({
         </div>
       )}
       {plan.length > 0 && (
-        <section aria-labelledby="plan-refuerzo" className="rounded-xl border border-amber-300/30 bg-amber-950/20 p-4">
+        <section aria-labelledby="plan-refuerzo" className="rounded-2xl border border-amber-300/30 bg-amber-950/20 p-4">
           <h4 id="plan-refuerzo" className="font-bold text-amber-100">Tu plan de refuerzo</h4>
           <p className="mt-1 text-sm text-slate-300">
             Sale de tus respuestas en {stage === "review" ? "el repaso" : "la comprobación"}. Sigue los pasos en orden y vuelve a comprobar.
           </p>
           <ol className="mt-3 space-y-3">
             {plan.map((step, index) => (
-              <li key={step.id + (step.lessonId ?? "")} className="rounded-lg border border-slate-700 bg-slate-950 p-3 text-sm">
+              <li key={step.id + (step.lessonId ?? "")} className="rounded-xl border border-slate-700 bg-slate-950 p-3.5 text-sm">
                 <p className="font-bold text-white">{index + 1}. {step.title}</p>
                 <p className="mt-1 leading-relaxed text-slate-300">{step.detail}</p>
                 {step.stage && (
@@ -929,8 +1037,8 @@ function LessonSummary({
         </p>
       )}
       {result && (
-        <details className="rounded-xl border border-slate-700 p-4">
-          <summary className="cursor-pointer font-bold">
+        <details className="rounded-2xl border border-slate-700 bg-slate-950/60 p-4">
+          <summary className="flex min-h-11 cursor-pointer items-center font-bold">
             Revisar mis respuestas y sus desarrollos
           </summary>
           <ol className="mt-4 space-y-4">

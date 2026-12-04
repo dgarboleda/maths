@@ -180,8 +180,10 @@ export function useLearningAction(
   const [retryable, setRetryable] = useState(true);
   const pending = useRef<Request | null>(null);
   const inFlight = useRef(false);
-  async function send(request: Request): Promise<boolean> {
-    if (inFlight.current) return false;
+  async function send(
+    request: Request,
+  ): Promise<LearningProgress | AdventureState | MixedReviewState | PlacementState | DailyReviewState | null> {
+    if (inFlight.current) return null;
     inFlight.current = true;
     pending.current = request;
     setBusy(true);
@@ -202,7 +204,7 @@ export function useLearningAction(
         progress: result.data.progress,
       });
       pending.current = null;
-      return true;
+      return result.data.progress;
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "No se pudo guardar el avance.";
@@ -214,7 +216,7 @@ export function useLearningAction(
           ? `${message} Tu actividad seguirá disponible al volver a entrar.`
           : `${message} Carga el último avance para continuar.`,
       );
-      return false;
+      return null;
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -226,23 +228,49 @@ export function useLearningAction(
     action: LearningAction | AdventureAction | PlacementAction,
   ): Promise<boolean> {
     if (!parentId || pending.current || inFlight.current) return false;
-    return send({
-      parentId,
-      childId,
-      lessonId,
-      expectedRevision: revision,
-      operationId: crypto.randomUUID(),
-      action,
-    });
+    return Boolean(
+      await send({
+        parentId,
+        childId,
+        lessonId,
+        expectedRevision: revision,
+        operationId: crypto.randomUUID(),
+        action,
+      }),
+    );
+  }
+  /** Ejecuta varias acciones de clase en cadena (p. ej. marcar Conceptos como
+   *  leídos y pasar a Ejemplos) usando la revisión confirmada de cada paso. */
+  async function runSequence(
+    lessonId: string,
+    startRevision: number,
+    actions: LearningAction[],
+  ): Promise<boolean> {
+    if (!parentId || pending.current || inFlight.current || actions.length === 0) return false;
+    let revision = startRevision;
+    for (const action of actions) {
+      const next = await send({
+        parentId,
+        childId,
+        lessonId,
+        expectedRevision: revision,
+        operationId: crypto.randomUUID(),
+        action,
+      });
+      if (!next) return false;
+      revision = "revision" in next ? next.revision : revision + 1;
+    }
+    return true;
   }
   return {
     run,
+    runSequence,
     busy,
     error,
     confirmed: confirmed?.parentId === parentId && confirmed?.childId === childId ? confirmed : null,
     blocked: busy || error !== null,
     retry: retryable
-      ? () => (pending.current ? send(pending.current) : Promise.resolve(false))
+      ? () => (pending.current ? send(pending.current).then(Boolean) : Promise.resolve(false))
       : null,
   };
 }

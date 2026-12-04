@@ -35,19 +35,17 @@ test("visuales y fórmulas de todas las clases en móvil", async ({ page }, test
   for (const lesson of LESSONS) {
     const found: { screen: string; text: string; need: number; have: number }[] = [];
     await page.goto(`/jugar/${childId}/aprende/${lesson.id}`);
-    await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
-    for (let i = 0; i < lesson.sections.length; i++) {
-      await expect(page.getByRole("heading", { name: lesson.sections[i].title })).toBeVisible();
-      if (i === 0)
-        await page.getByRole("region", { name: "Explora la idea" }).screenshot({ path: join(OUT, `${lesson.id}.png`) });
-      found.push(...(await scrollers()).map((s) => ({ screen: `clase ${i + 1}`, ...s })));
-      await page.getByRole("button", { name: i + 1 < lesson.sections.length ? "Continuar la explicación" : "Ver cómo se resuelve" }).click();
+    for (const section of lesson.sections) {
+      await expect(page.getByRole("heading", { name: section.title })).toBeVisible();
     }
+    await page.getByRole("region", { name: "Explora la idea" }).screenshot({ path: join(OUT, `${lesson.id}.png`) });
+    found.push(...(await scrollers()).map((s) => ({ screen: "clase", ...s })));
+    await page.getByRole("button", { name: "Ver cómo se resuelve" }).click();
     for (let i = 0; i < lesson.examples.length; i++) {
       await expect(page.getByText(`Ejemplo ${i + 1} de ${lesson.examples.length}`)).toBeVisible();
-      found.push(...(await scrollers()).map((s) => ({ screen: `ejemplo ${i + 1}`, ...s })));
-      await page.getByRole("button", { name: i + 1 < lesson.examples.length ? "Otro ejemplo razonado" : "Ahora, hazlo con ayuda" }).click();
     }
+    found.push(...(await scrollers()).map((s) => ({ screen: "ejemplos", ...s })));
+    await page.getByRole("button", { name: "Ahora, hazlo con ayuda" }).click();
     report[lesson.id] = found;
     writeFileSync(join(OUT, "desplazamiento.json"), JSON.stringify(report, null, 1));
   }

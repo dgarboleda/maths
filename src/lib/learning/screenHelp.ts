@@ -101,13 +101,23 @@ export function questionHelp(lesson: Lesson, question: Question, { formulas = tr
   };
 }
 
-export function lessonScreenHelp(lesson: Lesson, progress: LearningProgress, question?: Question): ScreenHelp {
+export function lessonScreenHelp(
+  lesson: Lesson,
+  progress: LearningProgress,
+  question?: Question,
+  { allSections = false }: { allSections?: boolean } = {},
+): ScreenHelp {
   // El punto de partida mide lo que el alumno ya sabe: sin formulario.
   if (question) return questionHelp(lesson, question, { formulas: progress.stage !== "diagnostic" });
   const section = progress.stage === "class" ? lesson.sections[progress.index] : undefined;
   const example = progress.stage === "examples" ? lesson.examples[progress.index] : undefined;
-  const text = section ? [section.title, ...section.paragraphs, section.formula].join(" ") :
-    example ? [example.prompt, ...example.steps.flatMap((step) => [step.math, step.why]), example.conclusion].join(" ") : "";
+  const text =
+    allSections && progress.stage === "class"
+      ? lesson.sections.flatMap((item) => [item.title, ...item.paragraphs, item.formula]).join(" ")
+      : allSections && progress.stage === "examples"
+        ? lesson.examples.flatMap((item) => [item.prompt, ...item.steps.flatMap((step) => [step.math, step.why]), item.conclusion]).join(" ")
+        : section ? [section.title, ...section.paragraphs, section.formula].join(" ") :
+          example ? [example.prompt, ...example.steps.flatMap((step) => [step.math, step.why]), example.conclusion].join(" ") : "";
   return {
     id: `${lesson.id}:${progress.stage}:${progress.index}`,
     title: section ? "Una idea, paso a paso" : example ? "Entiende el ejemplo" : "Tu recorrido en esta clase",

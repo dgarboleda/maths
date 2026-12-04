@@ -145,18 +145,16 @@ for (const [lessonIndex, lesson] of LESSONS.entries()) {
     const childId = await entrarAlEspacio(page, profile.nombre, profile.pin);
     await page.goto(`/jugar/${childId}/aprende/${lesson.id}`);
     await expect(page.getByRole("heading", { level: 1, name: lesson.title })).toBeVisible();
-    await audit("inicio · diagnóstico");
-    await click("Ir a la clase");
-    for (let i = 0; i < lesson.sections.length; i++) {
-      await expect(page.getByRole("heading", { name: lesson.sections[i].title })).toBeVisible();
-      await audit(`clase ${i + 1}`);
-      await click(i + 1 < lesson.sections.length ? "Continuar la explicación" : "Ver cómo se resuelve");
+    for (const section of lesson.sections) {
+      await expect(page.getByRole("heading", { name: section.title })).toBeVisible();
     }
+    await audit("inicio · conceptos y lab");
+    await click("Ver cómo se resuelve");
     for (let i = 0; i < lesson.examples.length; i++) {
       await expect(page.getByText(`Ejemplo ${i + 1} de ${lesson.examples.length}`)).toBeVisible();
-      await audit(`ejemplo ${i + 1}`);
-      await click(i + 1 < lesson.examples.length ? "Otro ejemplo razonado" : "Ahora, hazlo con ayuda");
     }
+    await audit("ejemplos");
+    await click("Ahora, hazlo con ayuda");
     const activity = (i: number, total: number) => expect(page.getByText(new RegExp(`^Actividad ${i + 1} de ${total}`))).toBeVisible();
     for (let i = 0; i < lesson.guided.length; i++) {
       const q = lesson.guided[i];
@@ -172,7 +170,7 @@ for (const [lessonIndex, lesson] of LESSONS.entries()) {
     const setGame = (k: number) =>
       page.evaluate((g) => { (window as { __MATHS_TEST_PRACTICE_GAME__?: string }).__MATHS_TEST_PRACTICE_GAME__ = g; }, GAMES[(lessonIndex + k) % GAMES.length]);
     await setGame(0);
-    await page.getByRole("button", { name: /Práctica$/ }).first().click();
+    await page.getByRole("button", { name: /¡Ahora Tú Solo!/ }).first().click();
     for (let i = 0; i < lesson.practice.length; i++) {
       await activity(i, lesson.practice.length);
       await page.waitForTimeout(300);
@@ -194,7 +192,7 @@ for (const [lessonIndex, lesson] of LESSONS.entries()) {
       await nextButton.click();
     }
     // Comprobación (forma asignada por el servidor).
-    await page.getByRole("button", { name: /Comprueba lo que sé$/ }).first().click();
+    await page.getByRole("button", { name: /Comprueba/ }).first().click();
     for (let i = 0; i < 5; i++) {
       await activity(i, 5);
       await expect(page.locator("main legend").first()).toBeVisible();

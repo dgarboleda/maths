@@ -8,11 +8,7 @@ test("el foco explica el primer valor absoluto, recuerda la consulta y guarda la
   const profile = await crearHijo(page, { nombre: "Alex", nacimiento: "2012-06-12" });
   const childId = await entrarAlEspacio(page, profile.nombre, profile.pin);
   await page.goto(`/jugar/${childId}/aprende/enteros-recta`);
-  await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
-  const next = page.getByRole("button", { name: "Continuar la explicación", exact: true });
-  await next.click();
   await expect(page.getByRole("heading", { name: "Más a la derecha, mayor" })).toBeVisible();
-  await next.click();
   await expect(page.getByRole("heading", { name: "Distancia y valor absoluto" })).toBeVisible();
   const trigger = page.getByRole("button", { name: "Entender esta pantalla", exact: true });
   const novel = page.getByRole("button", { name: /Qué significa \|x\|/ });
@@ -39,7 +35,7 @@ test("el foco explica el primer valor absoluto, recuerda la consulta y guarda la
   await page.reload();
   await expect(page.getByRole("heading", { name: "Distancia y valor absoluto" })).toBeVisible();
   await expect(novel).toHaveCount(0);
-  await page.getByRole("button", { name: /Comprueba lo que sé/ }).click();
+  await page.getByRole("button", { name: /Comprueba/ }).click();
   await expect(page.getByRole("heading", { name: "Comprueba", exact: true })).toBeVisible();
   const hint = page.waitForResponse((response) => response.url().endsWith("/recordLearningAction") &&
     response.request().postDataJSON()?.data?.action?.kind === "hint");

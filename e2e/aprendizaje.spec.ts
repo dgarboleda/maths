@@ -51,38 +51,35 @@ test("clase, ejemplos, práctica con reintento, comprobación y aplicación con 
   test.setTimeout(240_000);
   const childId = await learner(page);
   await page.goto(`/jugar/${childId}/aprende/fraccion-cantidad`);
-  await page
-    .getByRole("button", { name: "Ir a la clase", exact: true })
-    .click();
   await expect(
     page.getByRole("heading", { name: "Busca cuánto vale una parte" }),
   ).toBeVisible();
   await expect(
     page.getByText("1/4 de 120 = 120 ÷ 4 = 30", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
-  await page.reload();
   await expect(
     page.getByRole("heading", { name: "Toma las partes necesarias" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
   await page.getByRole("button", { name: "Ver cómo se resuelve" }).click();
   const lesson = getLesson("fraccion-cantidad")!;
   // El texto sale del catálogo: editar un ejemplo no debe romper la prueba.
   await expect(
     page.getByText(lesson.examples[0].steps[0].why, { exact: false }),
   ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByText(lesson.examples[0].steps[0].why, { exact: false }),
+  ).toBeVisible();
   for (let i = 1; i < lesson.examples.length; i++) {
-    await page.getByRole("button", { name: "Otro ejemplo razonado" }).click();
     // Desde el segundo ejemplo, el alumno justifica cada paso antes de leerlo;
     // es opcional y no impide continuar.
     const step = lesson.examples[i].steps[0];
-    await expect(page.getByText("Por qué:")).toHaveCount(0);
     await page
       .getByRole("group", { name: "¿Por qué se hace este paso?" })
+      .first()
       .getByRole("button", { name: step.why, exact: true })
       .click();
-    await expect(page.getByText("Lo explicaste tú")).toBeVisible();
+    await expect(page.getByText("Lo explicaste tú").first()).toBeVisible();
     await expect(page.getByText(step.why, { exact: true })).toBeVisible();
   }
   await page.getByRole("button", { name: "Ahora, hazlo con ayuda" }).click();
@@ -150,7 +147,7 @@ test("consultar la explicación durante la comprobación registra apoyo y no sim
 }) => {
   const childId = await learner(page);
   await page.goto(`/jugar/${childId}/aprende/fraccion-cantidad`);
-  await page.getByRole("button", { name: "Comprueba lo que sé" }).click();
+  await page.getByRole("button", { name: /Comprueba/ }).click();
   const lesson = getLesson("fraccion-cantidad")!;
   for (const q of lesson.checks[0]) {
     await page
@@ -346,7 +343,6 @@ test("los gráficos dinámicos de la clase responden, son accesibles y caben en 
     ["volumen-conos-esferas", /Radio 3 cm y altura 6 cm/],
   ] as const) {
     await page.goto(`/jugar/${childId}/aprende/${lessonId}`);
-    await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
     const explore = page.getByRole("region", { name: "Explora la idea" });
     await expect(explore.getByRole("img", { name: graph })).toBeVisible();
     await explore.getByRole("slider").first().press("ArrowRight");
@@ -360,7 +356,6 @@ test("los gráficos dinámicos de la clase responden, son accesibles y caben en 
   }
   // La tabla de doble entrada no es un gráfico: se lee como tabla y recalcula.
   await page.goto(`/jugar/${childId}/aprende/probabilidad-condicional`);
-  await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
   const explore = page.getByRole("region", { name: "Explora la idea" });
   await expect(explore.getByText("P(vóley | 5.°) = 14/20 = 0,7")).toBeVisible();
   await explore.getByRole("slider", { name: /5\.° · vóley/ }).press("ArrowRight");
@@ -386,7 +381,6 @@ test("los puntos de los gráficos se arrastran con el puntero y actualizan el mo
     await page.mouse.up();
   };
   await page.goto(`/jugar/${childId}/aprende/funciones-lineales`);
-  await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
   const explore = page.getByRole("region", { name: "Explora la idea" });
   await expect(explore.getByLabel("Valor inicial (x = 0)")).toHaveValue("2");
   // El punto rosa (valor inicial) sube: el control deslizante lo acompaña.
@@ -395,7 +389,6 @@ test("los puntos de los gráficos se arrastran con el puntero y actualizan el mo
   await expect(explore.getByRole("img", { name: /corta el eje y en 2 / })).toHaveCount(0);
 
   await page.goto(`/jugar/${childId}/aprende/ecuaciones-cuadraticas`);
-  await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
   await expect(explore.getByLabel("Primera raíz p")).toHaveValue("-1");
   await drag(explore.locator("[data-handle]").first(), -60, 0);
   await expect(explore.getByLabel("Primera raíz p")).not.toHaveValue("-1");

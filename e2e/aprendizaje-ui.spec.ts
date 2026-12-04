@@ -92,11 +92,8 @@ test("la portada orienta, las unidades abren sus clases y se puede retomar el av
 
   await page.getByRole("link", { name: "Inicio", exact: true }).click();
   await page.getByRole("link", { name: "Comenzar mi primera clase" }).click();
-  await page
-    .getByRole("button", { name: "Ir a la clase", exact: true })
-    .click();
   await expect(
-    page.getByRole("button", { name: "Clase", exact: true }),
+    page.getByRole("button", { name: /Conceptos y Lab/ }),
   ).toHaveAttribute("aria-current", "step");
   await accessible(page);
   const lessonScreenshot = testInfo.outputPath("clase.png");
@@ -106,11 +103,15 @@ test("la portada orienta, las unidades abren sus clases y se puede retomar el av
     contentType: "image/png",
   });
 
+  await page.getByRole("button", { name: "Ver cómo se resuelve" }).click();
+  await expect(
+    page.getByRole("button", { name: /Ejemplos/ }),
+  ).toHaveAttribute("aria-current", "step");
   await page.getByRole("link", { name: "Inicio", exact: true }).click();
   await expect(
     page.getByRole("link", { name: "Continuar aprendiendo" }),
   ).toBeVisible();
-  await expect(page.getByText(/Retoma: Clase/)).toBeVisible();
+  await expect(page.getByText(/Retoma: Ejemplos/)).toBeVisible();
   // Empezar o consultar la clase no acredita una clase terminada.
   await expect(
     page.getByRole("progressbar", { name: "Clases terminadas", exact: true }),

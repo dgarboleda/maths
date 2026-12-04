@@ -18,7 +18,6 @@ test("tutor visual de multiplicación: voz real, manipulación sin arrastre y si
   const lesson = getLesson("multiplicacion-grupos")!;
 
   await page.goto(`/jugar/${childId}/aprende/${lesson.id}`);
-  await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
   await expect(page.getByRole("heading", { name: lesson.sections[0].title, exact: true })).toBeVisible();
   const tutor = page.getByRole("region", { name: "Instala los paneles" });
   await expect(tutor).toBeVisible();
@@ -95,7 +94,6 @@ for (const [lessonId, title] of OTROS_TUTORES)
     const { nombre, pin } = await crearHijo(page, { nombre: "Alex", nacimiento: "2014-03-02" });
     const childId = await entrarAlEspacio(page, nombre, pin);
     await page.goto(`/jugar/${childId}/aprende/${lessonId}`);
-    await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
     const tutor = page.getByRole("region", { name: title });
     await expect(tutor).toBeVisible();
     if (lessonId === "suma-resta-columnas")

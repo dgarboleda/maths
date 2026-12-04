@@ -21,40 +21,38 @@ test("sumar y restar en columnas: ejemplo animado con dos estrategias y hoja gui
   const lesson = getLesson("suma-resta-columnas")!;
 
   await page.goto(`/jugar/${childId}/aprende/${lesson.id}`);
-  await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
   await expect(page.getByRole("heading", { name: lesson.sections[0].title })).toBeVisible();
   // La exploración de la clase opera en columnas con los números elegidos.
   await expect(page.getByLabel("Primer número")).toBeVisible();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
   await page.getByRole("button", { name: "Ver cómo se resuelve" }).click();
 
   // Ejemplo 1: 347 + 285, columna a columna.
-  await page.getByRole("button", { name: /Empezar/ }).click();
-  await expect(page.getByText(/7 \+ 5 = 12\. Escribes 2 y llevas 1 a las decenas/)).toBeVisible();
-  await page.getByRole("button", { name: /Siguiente columna/ }).click();
-  await expect(page.getByText("Marca en centenas:", { exact: false })).toBeAttached();
-  await page.getByRole("button", { name: "Otro ejemplo razonado" }).click();
+  const ex1 = page.locator("article").nth(0);
+  await ex1.getByRole("button", { name: /Empezar/ }).click();
+  await expect(ex1.getByText(/7 \+ 5 = 12\. Escribes 2 y llevas 1 a las decenas/)).toBeVisible();
+  await ex1.getByRole("button", { name: /Siguiente columna/ }).click();
+  await expect(ex1.getByText("Marca en centenas:", { exact: false })).toBeAttached();
 
   // Ejemplo 2: 302 − 158, con préstamo y con compensación.
-  await expect(page.getByText(/hay un cero arriba/)).toBeVisible();
-  await page.getByRole("button", { name: /Empezar/ }).click();
-  await page.getByRole("button", { name: /Siguiente columna/ }).click();
-  await expect(page.getByText(/el 0 no puede prestar/)).toBeVisible();
-  await page.getByRole("radio", { name: "Compensar" }).click();
-  await page.getByRole("button", { name: /Empezar/ }).click();
-  await page.getByRole("button", { name: /Siguiente columna/ }).click();
-  await expect(page.getByText(/compensas la columna anterior: abajo 5 \+ 1 = 6/)).toBeVisible();
+  const ex2 = page.locator("article").nth(1);
+  await expect(ex2.getByText(/hay un cero arriba/)).toBeVisible();
+  await ex2.getByRole("button", { name: /Empezar/ }).click();
+  await ex2.getByRole("button", { name: /Siguiente columna/ }).click();
+  await expect(ex2.getByText(/el 0 no puede prestar/)).toBeVisible();
+  await ex2.getByRole("radio", { name: "Compensar" }).click();
+  await ex2.getByRole("button", { name: /Empezar/ }).click();
+  await ex2.getByRole("button", { name: /Siguiente columna/ }).click();
+  await expect(ex2.getByText(/compensas la columna anterior: abajo 5 \+ 1 = 6/)).toBeVisible();
   await sinDesbordeNiViolaciones(page);
   await page.screenshot({ path: testInfo.outputPath("ejemplo-compensacion.png"), fullPage: true });
 
   // Ejemplo 3: decimales con la coma alineada (125,5 − 48,75).
-  await page.getByRole("button", { name: "Otro ejemplo razonado" }).click();
-  await expect(page.getByText(/alinea la coma y completa con ceros/)).toBeVisible();
-  await page.getByRole("radio", { name: "Pedir prestado" }).click();
-  await page.getByRole("button", { name: /Empezar/ }).click();
-  await expect(page.getByText(/En las centésimas: 0 es menor que 5/)).toBeVisible();
-  await expect(page.getByText("cero añadido", { exact: false }).first()).toBeAttached();
+  const ex3 = page.locator("article").nth(2);
+  await expect(ex3.getByText(/alinea la coma y completa con ceros/)).toBeVisible();
+  await ex3.getByRole("radio", { name: "Pedir prestado" }).click();
+  await ex3.getByRole("button", { name: /Empezar/ }).click();
+  await expect(ex3.getByText(/En las centésimas: 0 es menor que 5/)).toBeVisible();
+  await expect(ex3.getByText("cero añadido", { exact: false }).first()).toBeAttached();
   await sinDesbordeNiViolaciones(page);
   await page.screenshot({ path: testInfo.outputPath("ejemplo-decimales.png"), fullPage: true });
   await page.getByRole("button", { name: "Ahora, hazlo con ayuda" }).click();
@@ -87,27 +85,24 @@ test("división larga: galera paso a paso, cero del cociente y hoja guiada", asy
   const lesson = getLesson("division-larga")!;
 
   await page.goto(`/jugar/${childId}/aprende/${lesson.id}`);
-  await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
   await expect(page.getByRole("heading", { name: lesson.sections[0].title })).toBeVisible();
   await expect(page.getByLabel("Divisor")).toBeVisible();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
   await page.getByRole("button", { name: "Ver cómo se resuelve" }).click();
 
   // Ejemplo 1 (756 ÷ 3) y ejemplo 2 (612 ÷ 6), con el cero del cociente.
-  await page.getByRole("button", { name: /Empezar/ }).click();
-  await expect(page.getByText(/3 cabe 2 veces en 7/)).toBeVisible();
-  await page.getByRole("button", { name: "Otro ejemplo razonado" }).click();
-  await expect(page.getByText(/atención al cero del cociente/)).toBeVisible();
-  await page.getByRole("radio", { name: "Restar de memoria" }).click();
-  await page.getByRole("button", { name: /Empezar/ }).click();
-  await page.getByRole("button", { name: /Siguiente paso/ }).click();
-  await expect(page.getByText(/Escribes 0 en el cociente/)).toBeVisible();
-  await page.getByRole("button", { name: /Siguiente paso/ }).click();
-  await expect(page.getByText("Cociente 102 · resto 0")).toBeVisible();
+  const ex1 = page.locator("article").nth(0);
+  await ex1.getByRole("button", { name: /Empezar/ }).click();
+  await expect(ex1.getByText(/3 cabe 2 veces en 7/)).toBeVisible();
+  const ex2 = page.locator("article").nth(1);
+  await expect(ex2.getByText(/atención al cero del cociente/)).toBeVisible();
+  await ex2.getByRole("radio", { name: "Restar de memoria" }).click();
+  await ex2.getByRole("button", { name: /Empezar/ }).click();
+  await ex2.getByRole("button", { name: /Siguiente paso/ }).click();
+  await expect(ex2.getByText(/Escribes 0 en el cociente/)).toBeVisible();
+  await ex2.getByRole("button", { name: /Siguiente paso/ }).click();
+  await expect(ex2.getByText("Cociente 102 · resto 0")).toBeVisible();
   await sinDesbordeNiViolaciones(page);
   await page.screenshot({ path: testInfo.outputPath("ejemplo-division.png"), fullPage: true });
-  await page.getByRole("button", { name: "Otro ejemplo razonado" }).click();
   await page.getByRole("button", { name: "Ahora, hazlo con ayuda" }).click();
 
   const concept = lesson.guided[0];
@@ -137,14 +132,11 @@ test("MCD y MCM: tabla de factores primos en la clase y guiada", async ({ page }
   const childId = await entrarAlEspacio(page, nombre, pin);
   const lesson = getLesson("mcd-mcm")!;
   await page.goto(`/jugar/${childId}/aprende/${lesson.id}`);
-  await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
   await expect(page.getByText(/MCM = 2 × 2 × 3 × 3 = 36 · MCD = 2 × 3 = 6/)).toBeVisible();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
   await page.getByRole("button", { name: "Ver cómo se resuelve" }).click();
-  await page.getByRole("button", { name: /Empezar/ }).click();
-  await expect(page.getByText(/2 divide a 12 y 18: debajo escribes 6 y 9/)).toBeVisible();
-  await page.getByRole("button", { name: "Otro ejemplo razonado" }).click();
+  const ex1 = page.locator("article").nth(0);
+  await ex1.getByRole("button", { name: /Empezar/ }).click();
+  await expect(ex1.getByText(/2 divide a 12 y 18: debajo escribes 6 y 9/)).toBeVisible();
   await page.getByRole("button", { name: "Ahora, hazlo con ayuda" }).click();
   const concept = lesson.guided[0];
   await page.getByRole("radio", { name: concept.choices!.find((c) => c.id === concept.answer)!.label, exact: true }).check();
@@ -164,16 +156,13 @@ test("Ruffini: tabla en la clase y guiada con la esquina y los coeficientes", as
   const childId = await entrarAlEspacio(page, nombre, pin);
   const lesson = getLesson("ruffini")!;
   await page.goto(`/jugar/${childId}/aprende/${lesson.id}`);
-  await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
   await expect(page.getByLabel("Valor de la esquina (r)")).toBeVisible();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
   await page.getByRole("button", { name: "Ver cómo se resuelve" }).click();
-  await page.getByRole("button", { name: "Otro ejemplo razonado" }).click();
-  await expect(page.getByText(/falta un término y la esquina es negativa/)).toBeVisible();
-  await page.getByRole("button", { name: /Empezar/ }).click();
-  await page.getByRole("button", { name: /Siguiente columna/ }).click();
-  await expect(page.getByText("−3 × 1 = −3; 0 + (−3) = −3.")).toBeVisible();
+  const ex2 = page.locator("article").nth(1);
+  await expect(ex2.getByText(/falta un término y la esquina es negativa/)).toBeVisible();
+  await ex2.getByRole("button", { name: /Empezar/ }).click();
+  await ex2.getByRole("button", { name: /Siguiente columna/ }).click();
+  await expect(ex2.getByText("−3 × 1 = −3; 0 + (−3) = −3.")).toBeVisible();
   await page.getByRole("button", { name: "Ahora, hazlo con ayuda" }).click();
   const concept = lesson.guided[0];
   await page.getByRole("radio", { name: concept.choices!.find((c) => c.id === concept.answer)!.label, exact: true }).check();
@@ -194,12 +183,7 @@ test("ejercicio guiado: puede desmarcar una coma incorrecta sin perder la divisi
   const childId = await entrarAlEspacio(page, nombre, pin);
   const lesson = getLesson("division-decimales")!;
   await page.goto(`/jugar/${childId}/aprende/${lesson.id}`);
-  await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
-  await page.getByRole("button", { name: "Continuar la explicación" }).click();
   await page.getByRole("button", { name: "Ver cómo se resuelve" }).click();
-  await page.getByRole("button", { name: "Otro ejemplo razonado" }).click();
-  await page.getByRole("button", { name: "Otro ejemplo razonado" }).click();
   await page.getByRole("button", { name: "Ahora, hazlo con ayuda" }).click();
   const concept = lesson.guided[0];
   await page.getByRole("radio", { name: concept.choices!.find((choice) => choice.id === concept.answer)!.label, exact: true }).check();
