@@ -13,7 +13,7 @@ test("adivinar no compensa: tras un fallo en opción múltiple hay que pedir una
   expect(q.format).toBe("choice");
 
   await page.goto(`/jugar/${childId}/aprende/${lesson.id}?modo=practice`);
-  await expect(page.getByText(/Estrellas de esta clase: 0 de 7/)).toBeVisible();
+  await expect(page.getByText(/0 de 7 estrellas/)).toBeVisible();
   await page.getByRole("button", { name: "Comenzar práctica" }).click();
   const wrong = q.choices!.filter((c) => c.id !== q.answer);
   await page.getByRole("radio", { name: wrong[0].label, exact: true }).check();

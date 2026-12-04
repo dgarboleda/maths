@@ -118,7 +118,8 @@ test("la portada orienta, las unidades abren sus clases y se puede retomar el av
   ).toHaveAttribute("value", "0");
   await page.reload();
   await page.getByRole("link", { name: "Continuar aprendiendo" }).click();
+  // Retoma en la etapa donde lo dejó: los ejemplos.
   await expect(
-    page.getByRole("button", { name: "Clase", exact: true }),
+    page.getByRole("button", { name: /Ejemplos/ }),
   ).toHaveAttribute("aria-current", "step");
 });

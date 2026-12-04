@@ -37,7 +37,7 @@
   "dependencies": {
     "firebase": "^12.18.0",
     "lucide-react": "^1.41.0",
-    "next": "16.4.2",
+    "next": "16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
@@ -55,7 +55,7 @@
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.1.1",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.6",
     "firebase-tools": "^15.28.2",
     "jest-axe": "^11.0.0",
     "jsdom": "^30.0.1",
