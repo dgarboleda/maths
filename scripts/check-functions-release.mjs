@@ -26,7 +26,7 @@ try {
   release = undefined;
 }
 
-if (status.service !== "maths-functions" || status.protocol !== 17) {
+if (status.service !== "maths-functions" || status.protocol !== 18) {
   throw new Error("deploymentStatus: servicio o protocolo incompatible.");
 }
 // Despliegues anteriores a la huella solo anuncian el commit.
