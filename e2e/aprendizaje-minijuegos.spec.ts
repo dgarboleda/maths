@@ -187,7 +187,7 @@ test("Cohete: fracción exacta, sin reloj por defecto y recuperación de respues
   await page.reload();
   await page.getByRole("button", { name: "Prefiero escribir la respuesta", exact: true }).click();
   await expect(page.getByRole("textbox", { name: /Tu respuesta/ })).toHaveValue("2/6");
-  await expect(page.getByText("Tu respuesta es correcta. Revisa por qué funciona.", { exact: true })).toBeVisible();
+  await expect(page.getByText("¡Completado! Tu respuesta es correcta. Revisa por qué funciona.", { exact: true })).toBeVisible();
   // La respuesta persistida sigue en el ejercicio de práctica, sin salto a evaluación.
   await expect(page.getByRole("heading", { name: "4. ¡Ahora Tú Solo!", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
