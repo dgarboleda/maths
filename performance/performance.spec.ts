@@ -72,7 +72,6 @@ test("presupuesto de producción: login, clase, aventura, nivel y editor con ses
     if (toca("aprendizaje")) {
       const lessonRoute = `/jugar/${childId}/aprende/fraccion-cantidad`;
       await page.goto(new URL(lessonRoute, baseURL).href);
-      await page.getByRole("button", { name: "Ir a la clase", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Busca cuánto vale una parte" })).toBeVisible();
       await audit("aprendizaje", lessonRoute);
     }
