@@ -45,6 +45,7 @@ const COVERAGE: Record<string, number> = {
   angulos: 15,
   pitagoras: 15,
   "tablas-frecuencia": 15,
+  "datos-agrupados-intervalos": 15,
   "probabilidad-condicional": 15,
   "estadistica-dispersion": 10,
   "media-mediana-moda": 5,

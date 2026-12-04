@@ -343,3 +343,327 @@ export function TrinomialVisual({ id }: { id: string }) {
     </>
   );
 }
+
+const GROUPED_BINS = [
+  { label: "[0 − 10>", li: 0, ls: 10, xi: 5 },
+  { label: "[10 − 20>", li: 10, ls: 20, xi: 15 },
+  { label: "[20 − 30]", li: 20, ls: 30, xi: 25 },
+] as const;
+const GROUPED_INITIAL = [4, 10, 6];
+const GROUPED_A = 10;
+
+/**
+ * Simulador completo de tabla de datos agrupados en intervalos con histograma
+ * en vivo, cálculo en tiempo real de Media (x̄), Mediana exacta (Me) y Moda
+ * exacta (Mo), y constructor interactivo de intervalos (R, k = √n, A = R ÷ k).
+ */
+export function GroupedDataVisual({ id }: { id: string }) {
+  const [mode, setMode] = useState("tabla");
+  const [freqs, setFreqs] = useState<number[]>(GROUPED_INITIAL);
+  const [minVal, setMinVal] = useState(4);
+  const [maxVal, setMaxVal] = useState(20);
+  const [sampleSize, setSampleSize] = useState(16);
+
+  const total = freqs.reduce((acc, f) => acc + f, 0);
+  const cum = freqs.reduce<number[]>((acc, f) => [...acc, (acc.at(-1) ?? 0) + f], []);
+  const products = freqs.map((f, i) => f * GROUPED_BINS[i].xi);
+  const sumProducts = products.reduce((acc, p) => acc + p, 0);
+  const maxFreq = Math.max(1, ...freqs);
+
+  // Media agrupada
+  const mean = total > 0 ? sumProducts / total : null;
+
+  // Mediana exacta
+  const half = total / 2;
+  const medianIdx = total > 0 ? cum.findIndex((F) => F >= half) : -1;
+  const medianBin = medianIdx >= 0 ? GROUPED_BINS[medianIdx] : null;
+  const medianFant = medianIdx > 0 ? cum[medianIdx - 1] : 0;
+  const medianFi = medianIdx >= 0 ? freqs[medianIdx] : 0;
+  const median =
+    medianBin && medianFi > 0
+      ? medianBin.li + ((half - medianFant) / medianFi) * GROUPED_A
+      : null;
+
+  // Moda exacta
+  const topFreq = Math.max(...freqs);
+  const modalIndices = freqs.flatMap((f, i) => (f === topFreq && topFreq > 0 ? [i] : []));
+  const uniqueModal = modalIndices.length === 1;
+  const modalIdx = uniqueModal ? modalIndices[0] : -1;
+  const modalBin = modalIdx >= 0 ? GROUPED_BINS[modalIdx] : null;
+  const d1 = modalIdx >= 0 ? freqs[modalIdx] - (freqs[modalIdx - 1] ?? 0) : 0;
+  const d2 = modalIdx >= 0 ? freqs[modalIdx] - (freqs[modalIdx + 1] ?? 0) : 0;
+  const modeVal =
+    modalBin && d1 + d2 > 0
+      ? modalBin.li + (d1 / (d1 + d2)) * GROUPED_A
+      : null;
+
+  // Constructor de intervalos
+  const safeMax = Math.max(minVal + 4, maxVal);
+  const range = safeMax - minVal;
+  const k = Math.max(2, Math.round(Math.sqrt(sampleSize)));
+  const amp = Math.round((range / k) * 100) / 100;
+  const builtBins = Array.from({ length: k }, (_, i) => {
+    const start = Math.round((minVal + i * amp) * 100) / 100;
+    const end = i === k - 1 ? safeMax : Math.round((minVal + (i + 1) * amp) * 100) / 100;
+    return `[${num(start)} − ${num(end)}${i === k - 1 ? "]" : ">"}`;
+  });
+
+  function stepFreq(index: number, delta: number) {
+    setFreqs((prev) => prev.map((f, i) => (i === index ? Math.max(0, Math.min(20, f + delta)) : f)));
+  }
+
+  return (
+    <div className="space-y-4">
+      <Toggle
+        label="Modo del laboratorio de intervalos"
+        value={mode}
+        onChange={setMode}
+        options={[
+          ["tabla", "Simulador de tabla e histograma"],
+          ["constructor", "Constructor de intervalos"],
+        ]}
+      />
+
+      {mode === "tabla" ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-slate-300">
+              <strong className="text-white">Minutos diarios jugando videojuegos:</strong> ajusta las frecuencias (fᵢ) y observa cómo se actualizan las columnas, las fórmulas y el histograma.
+            </p>
+            <button
+              type="button"
+              onClick={() => setFreqs(GROUPED_INITIAL)}
+              className="min-h-11 rounded-xl border border-slate-600 bg-slate-900 px-3 text-xs font-bold text-slate-200 hover:border-cyan-300/60 hover:text-white"
+            >
+              Restaurar tabla
+            </button>
+          </div>
+
+          <div className="overflow-x-auto rounded-2xl border border-slate-700 bg-slate-950/80 p-3">
+            <table className="w-full text-sm tabular-nums">
+              <caption className="sr-only">Tabla de intervalos de minutos jugando videojuegos</caption>
+              <thead>
+                <tr className="border-b border-slate-700 text-left text-xs uppercase tracking-wider text-slate-300">
+                  <th scope="col" className="py-2 pr-3">Intervalo</th>
+                  <th scope="col" className="px-2 py-2">Marca (xᵢ)</th>
+                  <th scope="col" className="px-2 py-2">Frecuencia (fᵢ)</th>
+                  <th scope="col" className="px-2 py-2">Acumulada (Fᵢ)</th>
+                  <th scope="col" className="py-2 pl-2">xᵢ · fᵢ</th>
+                </tr>
+              </thead>
+              <tbody>
+                {GROUPED_BINS.map((bin, i) => {
+                  const isModal = modalIdx === i;
+                  return (
+                    <tr
+                      key={bin.label}
+                      className={`border-b border-slate-800 ${isModal ? "bg-amber-950/20" : ""}`}
+                    >
+                      <th scope="row" className="py-2 pr-3 text-left font-bold text-white">
+                        {bin.label}
+                        {isModal && (
+                          <span className="ml-2 rounded-full bg-amber-300/20 px-2 py-0.5 text-[11px] font-bold text-amber-200">
+                            Modal
+                          </span>
+                        )}
+                      </th>
+                      <td className="px-2 py-2 text-cyan-200">{bin.xi}</td>
+                      <td className="px-2 py-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => stepFreq(i, -1)}
+                            disabled={freqs[i] <= 0}
+                            aria-label={`Restar 1 a la frecuencia de ${bin.label}`}
+                            className="grid size-11 place-items-center rounded-lg border border-slate-600 bg-slate-900 font-bold text-white hover:border-cyan-300 disabled:opacity-40"
+                          >
+                            −
+                          </button>
+                          <span className="min-w-6 text-center font-bold text-white">{freqs[i]}</span>
+                          <button
+                            type="button"
+                            onClick={() => stepFreq(i, 1)}
+                            disabled={freqs[i] >= 20}
+                            aria-label={`Sumar 1 a la frecuencia de ${bin.label}`}
+                            className="grid size-11 place-items-center rounded-lg border border-slate-600 bg-slate-900 font-bold text-white hover:border-cyan-300 disabled:opacity-40"
+                          >
+                            +
+                          </button>
+                          <input
+                            id={`${id}-gf-${i}`}
+                            type="range"
+                            min={0}
+                            max={20}
+                            value={freqs[i]}
+                            aria-label={`Frecuencia de ${bin.label}`}
+                            onChange={(e) => {
+                              const next = Number(e.target.value);
+                              setFreqs((prev) => prev.map((f, idx) => (idx === i ? next : f)));
+                            }}
+                            className="min-h-8 w-20 accent-cyan-300"
+                          />
+                        </div>
+                      </td>
+                      <td className="px-2 py-2 text-emerald-200">{cum[i]}</td>
+                      <td className="py-2 pl-2 font-semibold text-slate-100">{products[i]}</td>
+                    </tr>
+                  );
+                })}
+                <tr className="font-bold text-white">
+                  <th scope="row" className="py-2 pr-3 text-left">TOTAL</th>
+                  <td className="px-2 py-2 text-slate-400">—</td>
+                  <td className="px-2 py-2 text-cyan-200">n = {total}</td>
+                  <td className="px-2 py-2 text-slate-400">—</td>
+                  <td className="py-2 pl-2 text-cyan-200">Σ = {sumProducts}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-3">
+            <div className="rounded-2xl border border-cyan-400/30 bg-cyan-950/25 p-3.5">
+              <p className="text-xs font-bold uppercase tracking-wide text-cyan-200">1. Media agrupada (x̄)</p>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-white">
+                {mean === null ? "—" : num(r2(mean))}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                {mean === null
+                  ? "Añade al menos un dato para calcularla."
+                  : `${sumProducts} ÷ ${total} = ${num(r2(mean))}`}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-emerald-400/30 bg-emerald-950/25 p-3.5">
+              <p className="text-xs font-bold uppercase tracking-wide text-emerald-200">2. Mediana exacta (Me)</p>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-white">
+                {median === null ? "—" : num(r2(median))}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                {median === null || !medianBin
+                  ? "Añade datos para ubicar n ÷ 2."
+                  : `Cae en ${medianBin.label}: ${medianBin.li} + ((${num(half)} − ${medianFant}) ÷ ${medianFi}) × ${GROUPED_A}`}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-amber-400/30 bg-amber-950/25 p-3.5">
+              <p className="text-xs font-bold uppercase tracking-wide text-amber-200">3. Moda exacta (Mo)</p>
+              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-white">
+                {modeVal === null ? "Empate" : num(r2(modeVal))}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-slate-300">
+                {modeVal === null || !modalBin
+                  ? total === 0
+                    ? "Sin datos en la tabla."
+                    : "Dos o más intervalos empatan en la frecuencia mayor."
+                  : `Cae en ${modalBin.label}: ${modalBin.li} + (${d1} ÷ (${d1} + ${d2})) × ${GROUPED_A}`}
+              </p>
+            </div>
+          </div>
+
+          <div
+            role="img"
+            aria-label={`Histograma de frecuencias: ${GROUPED_BINS.map((b, i) => `${b.label} tiene ${freqs[i]}`).join(", ")}.${modalBin ? ` El intervalo modal es ${modalBin.label}.` : ""}`}
+            className="rounded-2xl border border-slate-700 bg-slate-950 p-4"
+          >
+            <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-300">
+              Histograma en vivo
+            </p>
+            <div className="flex h-36 items-end gap-2">
+              {GROUPED_BINS.map((bin, i) => {
+                const isModal = modalIdx === i;
+                return (
+                  <div key={bin.label} className="flex flex-1 flex-col items-center justify-end gap-1.5 self-stretch">
+                    <span className="text-xs font-bold tabular-nums text-slate-200">{freqs[i]}</span>
+                    <span
+                      aria-hidden="true"
+                      className={`w-full rounded-t-lg transition-all ${
+                        isModal ? "bg-amber-300" : "bg-cyan-400/80"
+                      }`}
+                      style={{ height: `${freqs[i] === 0 ? 4 : Math.max(10, (freqs[i] / maxFreq) * 100)}%` }}
+                    />
+                    <span className="text-xs font-semibold text-slate-300">{bin.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <Challenge
+            goals={[
+              { text: "Haz que la media agrupada (x̄) sea exactamente 15.", met: mean !== null && Math.abs(mean - 15) < 1e-9, hint: "Cuando el primer y el tercer intervalo tienen la misma frecuencia, el promedio cae justo en 15." },
+              { text: "Consigue que el intervalo modal sea [20 − 30].", met: modalIdx === 2 && uniqueModal },
+              { text: "Con 20 datos en total, haz que la mediana caiga en el primer intervalo [0 − 10>.", met: total === 20 && medianIdx === 0, hint: "Necesitas que F₁ llegue al menos a n ÷ 2 = 10." },
+            ]}
+          />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <p className="text-sm text-slate-300">
+            Prueba cómo se construyen los intervalos («cajones») a partir del dato menor, el mayor y la cantidad de datos (n).
+          </p>
+          <Slider
+            id={`${id}-min`}
+            label="Dato menor"
+            value={minVal}
+            min={0}
+            max={20}
+            onChange={(v) => {
+              setMinVal(v);
+              if (maxVal < v + 4) setMaxVal(v + 4);
+            }}
+          />
+          <Slider
+            id={`${id}-max`}
+            label="Dato mayor"
+            value={safeMax}
+            min={minVal + 4}
+            max={60}
+            onChange={setMaxVal}
+          />
+          <Slider
+            id={`${id}-n`}
+            label="Cantidad de datos (n)"
+            value={sampleSize}
+            min={4}
+            max={36}
+            onChange={setSampleSize}
+          />
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-cyan-400/30 bg-slate-950/90 p-3.5">
+              <p className="text-xs font-bold uppercase text-cyan-200">Paso 1 · Rango (R)</p>
+              <p className="mt-1 text-lg font-bold tabular-nums text-white">{safeMax} − {minVal} = {range}</p>
+            </div>
+            <div className="rounded-2xl border border-emerald-400/30 bg-slate-950/90 p-3.5">
+              <p className="text-xs font-bold uppercase text-emerald-200">Paso 2 · Intervalos (k)</p>
+              <p className="mt-1 text-lg font-bold tabular-nums text-white">√{sampleSize} ≈ {k} cajones</p>
+            </div>
+            <div className="rounded-2xl border border-amber-400/30 bg-slate-950/90 p-3.5">
+              <p className="text-xs font-bold uppercase text-amber-200">Paso 3 · Amplitud (A)</p>
+              <p className="mt-1 text-lg font-bold tabular-nums text-white">{range} ÷ {k} = {num(amp)}</p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-700 bg-slate-950/80 p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              Intervalos resultantes (sumando A = {num(amp)} desde {minVal})
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {builtBins.map((label, idx) => (
+                <li
+                  key={`${label}-${idx}`}
+                  className="rounded-xl border border-cyan-300/30 bg-cyan-950/40 px-3 py-1.5 text-sm font-bold tabular-nums text-cyan-100"
+                >
+                  Cajón {idx + 1}: {label}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-amber-200">
+              Recuerda: el último intervalo siempre lleva corchete cerrado ] al final para atrapar al dato mayor ({safeMax}).
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

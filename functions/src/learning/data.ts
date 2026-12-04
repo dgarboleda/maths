@@ -199,6 +199,337 @@ export const DATA_LESSONS: Lesson[] = [
     ],
   }),
   defineLesson({
+    id: "datos-agrupados-intervalos",
+    unitId: "datos",
+    title: "Datos agrupados e intervalos",
+    objective:
+      "Agrupar datos en intervalos (rango, cantidad y amplitud), completar tablas con marca de clase y frecuencias acumuladas, y calcular la media, mediana y moda exactas.",
+    purpose:
+      "Cuando hay muchos datos distintos (como notas, estaturas o tiempos de todo un torneo), agruparlos en intervalos permite ver dónde se concentran y calcular sus medidas de tendencia central con precisión.",
+    prerequisites: ["tablas-frecuencia", "media-mediana-moda"],
+    legacyModuleIds: [],
+    visual: "grouped-data",
+    vocabulary: [
+      { term: "Rango (R)", meaning: "Diferencia entre el dato mayor y el dato menor: R = mayor − menor." },
+      { term: "Amplitud (A)", meaning: "Ancho de cada intervalo: A = R ÷ k (donde k ≈ √n es la cantidad de intervalos)." },
+      { term: "Marca de clase (xᵢ)", meaning: "Punto medio de un intervalo: xᵢ = (Lᵢ + Lₛ) ÷ 2. Representa a los datos de ese cajón." },
+      { term: "Frecuencia acumulada (Fᵢ)", meaning: "Suma de frecuencias hasta ese intervalo; sirve para ubicar la mediana en n ÷ 2." },
+      { term: "Intervalo modal", meaning: "Intervalo con la mayor frecuencia absoluta fᵢ (la barra más alta del histograma)." },
+    ],
+    sections: [
+      {
+        title: "Construir intervalos desde cero",
+        paragraphs: [
+          "Para agrupar muchos datos en cajones ordenados seguimos tres pasos: primero hallamos el Rango (R = mayor − menor), luego la cantidad de intervalos con la raíz cuadrada del total de datos (k ≈ √n) y por último la Amplitud (A = R ÷ k).",
+          "Sumamos la amplitud A desde el dato menor para armar cada intervalo [Lᵢ − Lₛ>. Cada intervalo incluye su límite izquierdo y llega hasta antes del derecho, salvo el último, que siempre se cierra con corchete ] para atrapar al dato mayor.",
+        ],
+        formula: "R = mayor − menor;  k ≈ √n;  A = R ÷ k",
+      },
+      {
+        title: "Marca de clase (xᵢ) y media agrupada",
+        paragraphs: [
+          "Como dentro de un intervalo no vemos cada dato por separado, elegimos su punto medio como representante: la marca de clase xᵢ = (Lᵢ + Lₛ) ÷ 2.",
+          "Para estimar la media agrupada multiplicamos cada marca de clase por su frecuencia (xᵢ · fᵢ), sumamos toda la columna y dividimos entre el total de datos n (nunca entre la cantidad de filas).",
+        ],
+        formula: "xᵢ = (Lᵢ + Lₛ) ÷ 2;  x̄ = (Σ xᵢ · fᵢ) ÷ n",
+      },
+      {
+        title: "Mediana (Me) y moda (Mo) exactas en intervalos",
+        paragraphs: [
+          "La mediana cae en el primer intervalo donde la frecuencia acumulada Fᵢ alcanza o supera n ÷ 2. Desde su límite inferior Lᵢ avanzamos proporcionalmente usando F_ant (la acumulada del intervalo anterior) y su frecuencia fᵢ.",
+          "La moda cae en el intervalo con mayor frecuencia fᵢ. Comparamos cuánto supera a su vecino anterior (d₁ = fᵢ − f_ant) y al siguiente (d₂ = fᵢ − f_post) para ubicar el pico exacto dentro del intervalo.",
+        ],
+        formula: "Me = Lᵢ + ((n ÷ 2 − F_ant) ÷ fᵢ) × A;  Mo = Lᵢ + (d₁ ÷ (d₁ + d₂)) × A",
+      },
+    ],
+    examples: [
+      ex("Agrupa las notas de 16 alumnos que van de 04 a 20 en intervalos de igual amplitud.", [
+        ["R = 20 − 4 = 16", "El rango mide la distancia entre la nota mayor y la nota menor."],
+        ["k = √16 = 4 intervalos", "La raíz cuadrada de n = 16 indica cuántos cajones armar."],
+        ["A = 16 ÷ 4 = 4 → [4 − 8>, [8 − 12>, [12 − 16>, [16 − 20]", "Sumamos A = 4 desde 4 y cerramos el último intervalo con ] para incluir el 20."],
+      ], "Quedan 4 intervalos de amplitud 4: [4 − 8>, [8 − 12>, [12 − 16> y [16 − 20]."),
+      ex("En una encuesta sobre minutos jugando videojuegos: [0 − 10> (f₁ = 4), [10 − 20> (f₂ = 10) y [20 − 30] (f₃ = 6). Calcula la media agrupada.", [
+        ["x₁ = 5, x₂ = 15, x₃ = 25", "Cada marca de clase es el punto medio entre los extremos de su intervalo."],
+        ["5 × 4 + 15 × 10 + 25 × 6 = 20 + 150 + 150 = 320", "Multiplicamos cada marca xᵢ por su frecuencia fᵢ y sumamos los productos."],
+        ["n = 4 + 10 + 6 = 20 → x̄ = 320 ÷ 20 = 16", "Dividimos la suma total entre los 20 encuestados."],
+      ], "La media agrupada es 16 minutos diarios."),
+      ex("En una tabla de 24 notas con amplitud A = 3 ([8 − 11> f=4; [11 − 14> f=10; [14 − 17> f=6; [17 − 20] f=4), calcula Me y Mo exactas.", [
+        ["F = 4, 14, 20, 24 y n ÷ 2 = 12 → intervalo [11 − 14>", "Es el primer intervalo donde Fᵢ alcanza 12; su acumulada anterior es F_ant = 4."],
+        ["Me = 11 + ((12 − 4) ÷ 10) × 3 = 11 + 2,4 = 13,4", "Aplicamos la fórmula de la mediana desde el límite inferior Lᵢ = 11."],
+        ["d₁ = 10 − 4 = 6; d₂ = 10 − 6 = 4 → Mo = 11 + (6 ÷ 10) × 3 = 12,8", "El intervalo modal también es [11 − 14>, con fᵢ = 10."],
+      ], "La mediana exacta es 13,4 y la moda exacta es 12,8."),
+    ],
+    diagnostic: [
+      n("d-1", "¿Cuál es el punto medio entre 10 y 20?", 15, ["Sumamos los extremos: 10 + 20 = 30.", "Dividimos entre 2 → 30 ÷ 2 = 15."], ["Suma los dos números.", "Divide entre 2.", "30 ÷ 2 = 15."]),
+      n("d-2", "Si hay n = 16 datos, ¿cuánto vale √16?", 4, ["Buscamos un número que multiplicado por sí mismo dé 16.", "4 × 4 = 16, así que √16 = 4."], ["¿Qué número al cuadrado es 16?", "Prueba 4 × 4.", "√16 = 4."]),
+      c("d-3", "En la tabla con frecuencias 4, 7 y 5, ¿cuál es la frecuencia acumulada hasta la segunda fila?", ["7", "11", "16"], 1, "La acumulada suma desde la primera fila: 4 + 7 = 11."),
+    ],
+    practiceCorrection: errorFollowup(
+      "En una tabla con amplitud A = 4 y 20 datos, el intervalo mediano es [12 − 16> con frecuencia fᵢ = 8 y acumulada anterior F_ant = 6. Calcula la mediana exacta Me.",
+      14,
+      "Primero halla n ÷ 2 = 20 ÷ 2 = 10 y réstale F_ant = 6: obtienes 4.",
+      "Divide 4 ÷ 8 = 0,5, multiplica por A = 4 para obtener 2 y súmalo a Lᵢ = 12: Me = 14.",
+    ),
+    questions(v) {
+      const [cA, cB] = [[10, 20], [4, 8], [12, 18], [20, 30], [6, 14], [14, 26]][v] as [number, number];
+      const cMid = (cA + cB) / 2;
+
+      const [rCtx, rN, rMin, rMax] = [
+        ["las edades de 9 niños en el parque", 9, 4, 16],
+        ["los pesos (kg) de 25 mascotas en la veterinaria", 25, 2, 22],
+        ["las notas de 16 estudiantes", 16, 6, 26],
+        ["los minutos de lectura de 16 alumnos", 16, 10, 34],
+        ["los puntos de 25 jugadores en una liga", 25, 5, 35],
+        ["las alturas de 9 plantas en centímetros", 9, 30, 54],
+      ][v] as [string, number, number, number];
+      const rRange = rMax - rMin;
+      const rK = Math.round(Math.sqrt(rN));
+      const rAmp = rRange / rK;
+
+      const [sLi, sLs, sFi, sLabel] = [
+        [6, 8, 5, "edades en un taller de arte"],
+        [10, 20, 8, "minutos de ejercicio diario"],
+        [8, 12, 6, "libros leídos en el año"],
+        [12, 16, 7, "notas de laboratorio"],
+        [20, 30, 4, "minutos de viaje al colegio"],
+        [4, 10, 9, "horas de práctica semanal"],
+      ][v] as [number, number, number, string];
+      const sXi = (sLi + sLs) / 2;
+      const sProd = sXi * sFi;
+
+      const [mStart, mA, mF, mTitle] = [
+        [4, 2, [2, 5, 3], "Edades en el taller de arte"],
+        [0, 10, [4, 10, 6], "Minutos diarios de videojuegos"],
+        [140, 10, [2, 5, 3], "Estaturas del equipo de básquet (cm)"],
+        [0, 4, [3, 5, 2], "Horas de estudio en la semana"],
+        [10, 10, [5, 8, 7], "Minutos de lectura diaria"],
+        [2, 4, [4, 4, 2], "Distancia recorrida (km)"],
+      ][v] as [number, number, [number, number, number], string];
+      const mXi = [mStart + mA / 2, mStart + 1.5 * mA, mStart + 2.5 * mA];
+      const mN = mF[0] + mF[1] + mF[2];
+      const mSum = mXi[0] * mF[0] + mXi[1] * mF[1] + mXi[2] * mF[2];
+      const mMean = mSum / mN;
+      const mRows = [
+        [`[${mStart} − ${mStart + mA}>`, mF[0]],
+        [`[${mStart + mA} − ${mStart + 2 * mA}>`, mF[1]],
+        [`[${mStart + 2 * mA} − ${mStart + 3 * mA}]`, mF[2]],
+      ];
+
+      const eF = [
+        [4, 7, 9],
+        [5, 8, 11],
+        [3, 6, 7],
+        [6, 10, 14],
+        [4, 8, 10],
+        [5, 9, 12],
+      ][v] as [number, number, number];
+      const eN = eF[0] + eF[1] + eF[2];
+
+      const [meStart, meA, meF] = [
+        [8, 3, [6, 10, 6, 2]],
+        [0, 10, [6, 10, 4]],
+        [10, 5, [4, 10, 6]],
+        [20, 8, [5, 8, 7]],
+        [12, 4, [7, 8, 5]],
+        [5, 10, [8, 10, 6]],
+      ][v] as [number, number, number[]];
+      const meN = sum(meF);
+      const meHalf = meN / 2;
+      const meLi = meStart + meA;
+      const meFant = meF[0];
+      const meFi = meF[1];
+      const meVal = Math.round((meLi + ((meHalf - meFant) / meFi) * meA) * 100) / 100;
+      const meRows = meF.map((f, idx) => [
+        `[${meStart + idx * meA} − ${meStart + (idx + 1) * meA}${idx === meF.length - 1 ? "]" : ">"}`,
+        f,
+      ]);
+
+      const [moStart, moA, moF, moIdx] = [
+        [10, 10, [5, 11, 7], 1],
+        [8, 3, [4, 10, 12, 4], 2],
+        [0, 8, [3, 9, 7], 1],
+        [15, 5, [4, 10, 6], 1],
+        [6, 6, [5, 9, 7], 1],
+        [20, 10, [6, 13, 10], 1],
+      ][v] as [number, number, number[], number];
+      const moLi = moStart + moIdx * moA;
+      const moD1 = moF[moIdx] - moF[moIdx - 1];
+      const moD2 = moF[moIdx] - moF[moIdx + 1];
+      const moVal = Math.round((moLi + (moD1 / (moD1 + moD2)) * moA) * 100) / 100;
+      const moRows = moF.map((f, idx) => [
+        `[${moStart + idx * moA} − ${moStart + (idx + 1) * moA}${idx === moF.length - 1 ? "]" : ">"}`,
+        f,
+      ]);
+
+      return [
+        c(
+          "q0",
+          `En una tabla de intervalos, la fila [${cA} − ${cB}> tiene marca de clase xᵢ = ${cMid}. ¿Qué representa ese número?`,
+          [
+            "El punto medio del intervalo, usado para representar a los datos de ese cajón al calcular la media",
+            ["La cantidad de datos que caen dentro del intervalo", "La cantidad de datos es la frecuencia absoluta fᵢ, no la marca de clase xᵢ."],
+            ["La amplitud o ancho del intervalo", `La amplitud es la resta ${cB} − ${cA} = ${cB - cA}; la marca de clase es el promedio (${cA} + ${cB}) ÷ 2 = ${cMid}.`],
+            ["El dato más grande que entra en ese intervalo", `En [${cA} − ${cB}> ni siquiera entra ${cB}; la marca de clase está justo en la mitad.`],
+          ],
+          0,
+          `La marca de clase xᵢ = (${cA} + ${cB}) ÷ 2 = ${cMid} es el punto medio del intervalo [${cA} − ${cB}>.`,
+        ),
+        n(
+          "q1",
+          `Para agrupar ${rCtx}, el dato menor es ${rMin} y el mayor es ${rMax}. Usando k = √${rN}, ¿cuál debe ser la amplitud A de cada intervalo?`,
+          rAmp,
+          [
+            `Rango: R = ${rMax} − ${rMin} = ${rRange}.`,
+            `Cantidad de intervalos: k = √${rN} = ${rK}.`,
+            `Amplitud: A = R ÷ k = ${rRange} ÷ ${rK} = ${rAmp}.`,
+          ],
+          ["Calcula primero el rango R = mayor − menor.", `Halla k = √${rN} = ${rK}.`, `Divide ${rRange} ÷ ${rK}.`],
+          {
+            errors: [
+              { value: rRange, feedback: `Calculaste el rango R = ${rRange}; falta dividirlo entre k = ${rK} para obtener la amplitud A.` },
+              { value: rK, feedback: `${rK} es la cantidad de intervalos k = √${rN}; la amplitud es R ÷ k.` },
+            ],
+          },
+        ),
+        fig(
+          n(
+            "q2",
+            `Completa la fila del intervalo [${sLi} − ${sLs}> (${sLabel}) con frecuencia fᵢ = ${sFi}. ¿Cuánto vale xᵢ · fᵢ?`,
+            sProd,
+            [
+              `Marca de clase: xᵢ = (${sLi} + ${sLs}) ÷ 2 = ${sXi}.`,
+              `Producto: xᵢ · fᵢ = ${sXi} × ${sFi} = ${sProd}.`,
+            ],
+            [`Halla primero la marca de clase xᵢ = (${sLi} + ${sLs}) ÷ 2.`, `xᵢ = ${sXi}. Multiplica por fᵢ = ${sFi}.`, `${sXi} × ${sFi} = ${sProd}.`],
+            {
+              step: true,
+              errors: [
+                { value: sXi, feedback: `${sXi} es la marca de clase xᵢ; falta multiplicarla por la frecuencia fᵢ = ${sFi}.` },
+                { value: (sLi + sLs) * sFi, feedback: "Multiplicaste la suma de extremos por fᵢ sin dividir primero entre 2 para hallar xᵢ." },
+              ],
+            },
+          ),
+          { kind: "table", caption: `Fila de ${sLabel}`, head: ["Intervalo", "fᵢ", "xᵢ · fᵢ"], rows: [[`[${sLi} − ${sLs}>`, sFi, "?"]] },
+        ),
+        fig(
+          n(
+            "q3",
+            `Calcula la media agrupada (x̄) de la tabla «${mTitle}».`,
+            mMean,
+            [
+              `Marcas de clase: x₁ = ${mXi[0]}, x₂ = ${mXi[1]}, x₃ = ${mXi[2]}.`,
+              `Suma Σ xᵢ · fᵢ = ${mXi[0]} × ${mF[0]} + ${mXi[1]} × ${mF[1]} + ${mXi[2]} × ${mF[2]} = ${mSum}.`,
+              `Total n = ${mF[0]} + ${mF[1]} + ${mF[2]} = ${mN} → x̄ = ${mSum} ÷ ${mN} = ${fmt(mMean)}.`,
+            ],
+            ["Calcula la marca de clase xᵢ de cada intervalo.", "Multiplica cada xᵢ por su fᵢ y suma los tres resultados.", `Divide la suma (${mSum}) entre el total n = ${mN}.`],
+            {
+              errors: [
+                { value: Math.round((mSum / 3) * 100) / 100, feedback: `Dividiste entre las 3 filas en vez del total de datos n = ${mN}.` },
+                { value: (mXi[0] + mXi[1] + mXi[2]) / 3, feedback: "Promediaste las marcas de clase sin ponderar por la frecuencia fᵢ de cada intervalo." },
+              ],
+            },
+          ),
+          { kind: "table", caption: mTitle, head: ["Intervalo", "fᵢ"], rows: mRows },
+        ),
+        c(
+          "q4",
+          `En una tabla de ${eN} datos con frecuencias ${eF[0]}, ${eF[1]} y ${eF[2]}, un estudiante eligió el tercer intervalo para la mediana porque tiene la mayor frecuencia (${eF[2]}). ¿Cuál es el error?`,
+          [
+            `La mediana cae en el primer intervalo cuya acumulada Fᵢ alcanza n ÷ 2 = ${eN / 2}, que es el segundo (F₂ = ${eF[0] + eF[1]})`,
+            ["No hay error: el intervalo con mayor frecuencia siempre contiene la mediana", "El intervalo con mayor frecuencia es el intervalo modal, no necesariamente el mediano."],
+            ["Debería haber elegido el primer intervalo porque es el que empieza con los datos más pequeños", `En el primer intervalo solo hay F₁ = ${eF[0]} datos, menos de la mitad (${eN / 2}).`],
+          ],
+          0,
+          `Las frecuencias acumuladas son F₁ = ${eF[0]}, F₂ = ${eF[0] + eF[1]} y F₃ = ${eN}. Como n ÷ 2 = ${eN / 2} ya se alcanza en F₂, el intervalo mediano es el segundo.`,
+        ),
+        fig(
+          n(
+            "q5",
+            `Con la tabla de ${meN} datos (amplitud A = ${meA}), calcula la mediana exacta (Me).`,
+            meVal,
+            [
+              `n ÷ 2 = ${meN} ÷ 2 = ${meHalf}. Como F₁ = ${meFant} y F₂ = ${meFant + meFi}, el intervalo mediano es [${meLi} − ${meLi + meA}>.`,
+              `Me = ${meLi} + ((${meHalf} − ${meFant}) ÷ ${meFi}) × ${meA}.`,
+              `Me = ${meLi} + (${meHalf - meFant} ÷ ${meFi}) × ${meA} = ${fmt(meVal)}.`,
+            ],
+            [`Calcula n ÷ 2 = ${meHalf} y busca el primer intervalo con Fᵢ ≥ ${meHalf}.`, `Usa Lᵢ = ${meLi}, F_ant = ${meFant}, fᵢ = ${meFi} y A = ${meA}.`, `Me = ${meLi} + ((${meHalf} − ${meFant}) ÷ ${meFi}) × ${meA}.`],
+            {
+              intent: "transfer",
+              errors: [
+                { value: meLi + meA / 2, feedback: "Usaste la marca de clase en vez de interpolar con la fórmula exacta de la mediana." },
+              ].filter((e) => Math.abs(e.value - meVal) > 1e-6),
+            },
+          ),
+          { kind: "table", caption: `Tabla de ${meN} datos`, head: ["Intervalo", "fᵢ"], rows: meRows },
+        ),
+        fig(
+          n(
+            "q6",
+            `Con la tabla de amplitud A = ${moA}, calcula la moda exacta (Mo).`,
+            moVal,
+            [
+              `El intervalo modal es [${moLi} − ${moLi + moA}> porque tiene la mayor frecuencia (${moF[moIdx]}).`,
+              `d₁ = ${moF[moIdx]} − ${moF[moIdx - 1]} = ${moD1} y d₂ = ${moF[moIdx]} − ${moF[moIdx + 1]} = ${moD2}.`,
+              `Mo = ${moLi} + (${moD1} ÷ (${moD1} + ${moD2})) × ${moA} = ${fmt(moVal)}.`,
+            ],
+            ["Identifica el intervalo con la frecuencia fᵢ más alta.", `Calcula d₁ = fᵢ − f_ant = ${moD1} y d₂ = fᵢ − f_post = ${moD2}.`, `Aplica Mo = ${moLi} + (${moD1} ÷ ${moD1 + moD2}) × ${moA}.`],
+            {
+              intent: "transfer",
+              errors: [
+                { value: moLi + moA / 2, feedback: "Usaste la marca de clase en vez de aplicar d₁ y d₂ en la fórmula de la moda exacta." },
+                { value: Math.round((moLi + (moD2 / (moD1 + moD2)) * moA) * 100) / 100, feedback: "Invertiste d₁ y d₂ en el numerador: arriba va d₁ = fᵢ − f_ant." },
+              ].filter((e) => Math.abs(e.value - moVal) > 1e-6),
+            },
+          ),
+          { kind: "table", caption: "Distribución por intervalos", head: ["Intervalo", "fᵢ"], rows: moRows },
+        ),
+      ];
+    },
+    application: fig(
+      n(
+        "app",
+        "En un torneo de baloncesto se agruparon los puntos de 16 jugadores en cuatro intervalos de amplitud A = 5. Calcula la mediana exacta (Me) de puntos del torneo.",
+        19,
+        [
+          "Total de jugadores n = 4 + 5 + 4 + 3 = 16, así que n ÷ 2 = 8.",
+          "Las acumuladas son F₁ = 4, F₂ = 9, F₃ = 13 y F₄ = 16: la mediana cae en [15 − 20> con F_ant = 4 y fᵢ = 5.",
+          "Me = 15 + ((8 − 4) ÷ 5) × 5 = 15 + 4 = 19 puntos.",
+        ],
+        [
+          "Suma las frecuencias para obtener n y calcula n ÷ 2 = 8.",
+          "Arma las frecuencias acumuladas Fᵢ hasta alcanzar o superar 8.",
+          "Aplica Me = 15 + ((8 − 4) ÷ 5) × 5.",
+        ],
+        {
+          intent: "transfer",
+          errors: [
+            { value: 17.5, feedback: "17,5 es la marca de clase del intervalo [15 − 20>; aplica la fórmula exacta con F_ant = 4 y fᵢ = 5." },
+            { value: 15, feedback: "15 es el límite inferior Lᵢ; falta sumar ((8 − 4) ÷ 5) × 5 = 4." },
+          ],
+        },
+      ),
+      {
+        kind: "table",
+        caption: "Torneo de baloncesto (16 jugadores)",
+        head: ["Puntos", "Jugadores (fᵢ)"],
+        rows: [
+          ["[10 − 15>", 4],
+          ["[15 − 20>", 5],
+          ["[20 − 25>", 4],
+          ["[25 − 30]", 3],
+        ],
+      },
+    ),
+    outcome:
+      "Ya puedes organizar grandes grupos de datos en intervalos y calcular con precisión su media agrupada, mediana exacta y moda exacta.",
+    commonErrors: [
+      "Olvidar cerrar el último intervalo con corchete ] para incluir al dato mayor.",
+      "Dividir Σ xᵢ · fᵢ entre la cantidad de intervalos k en vez del total de datos n.",
+      "Usar la frecuencia acumulada del mismo intervalo mediano en lugar de la anterior (F_ant).",
+      "Confundir el intervalo con mayor frecuencia (modal) con el intervalo donde cae la mediana.",
+    ],
+  }),
+  defineLesson({
     id: "probabilidad-simple",
     unitId: "datos",
     title: "Probabilidad de un suceso",

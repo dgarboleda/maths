@@ -111,6 +111,7 @@ export type Visual =
   | "sieve"
   | "roman"
   | "frequency"
+  | "grouped-data"
   | "net"
   | "metric"
   | "trinomial";

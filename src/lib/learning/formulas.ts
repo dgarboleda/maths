@@ -177,6 +177,13 @@ const FORMULAS: Record<string, LessonFormula[]> = {
     { name: "Posición de la mediana", expression: "posición = (n + 1)/2", legend: "Con los n datos ordenados. Si n es par, es la media de los dos centrales." },
     { name: "Rango", expression: "rango = mayor − menor" },
   ],
+  "datos-agrupados-intervalos": [
+    { name: "Amplitud de intervalo", expression: "A = R/k", legend: "R = mayor − menor y k ≈ √n es la cantidad de intervalos." },
+    { name: "Marca de clase", expression: "xᵢ = (Lᵢ + Lₛ)/2", legend: "Punto medio entre el límite inferior y superior del intervalo." },
+    { name: "Media agrupada", expression: "x̄ = (Σ xᵢ · fᵢ)/n", legend: "Se divide entre el total de datos n, no entre la cantidad de filas." },
+    { name: "Mediana exacta", expression: "Me = Lᵢ + ((n/2 − F_ant)/fᵢ) × A", legend: "F_ant es la frecuencia acumulada del intervalo anterior al mediano." },
+    { name: "Moda exacta", expression: "Mo = Lᵢ + (d₁/(d₁ + d₂)) × A", legend: "d₁ = fᵢ − f_ant y d₂ = fᵢ − f_post en el intervalo con mayor frecuencia." },
+  ],
   "estadistica-dispersion": [
     { name: "Rango", expression: "rango = máximo − mínimo" },
     { name: "Rango intercuartílico", expression: "RIC = Q3 − Q1", legend: "Amplitud del 50 % central de los datos." },
@@ -231,6 +238,10 @@ const CALCS: Record<string, FormulaCalc> = {
   "probabilidad-simple#Regla de Laplace": { inputs: [input("f", "casos favorables", 3), input("p", "casos posibles", 6)], result: "P(A)", compute: ({ f, p }) => (p > 0 && f >= 0 && f <= p ? f / p : NaN) },
   "combinatoria#Factorial": { inputs: [input("n", "n", 5)], result: "n!", compute: ({ n }) => factorial(n) },
   "combinatoria#Parejas sin orden": { inputs: [input("n", "n", 6)], result: "parejas", compute: ({ n }) => (Number.isInteger(n) && n >= 0 ? (n * (n - 1)) / 2 : NaN) },
+  "datos-agrupados-intervalos#Amplitud de intervalo": { inputs: [input("R", "R (rango)", 16), input("k", "k (intervalos)", 4)], result: "A", compute: ({ R, k }) => (R > 0 && k > 0 ? R / k : NaN) },
+  "datos-agrupados-intervalos#Marca de clase": { inputs: [input("li", "Lᵢ", 10), input("ls", "Lₛ", 20)], result: "xᵢ", compute: ({ li, ls }) => (ls > li ? (li + ls) / 2 : NaN) },
+  "datos-agrupados-intervalos#Mediana exacta": { inputs: [input("li", "Lᵢ", 11), input("n", "n", 24), input("fant", "F_ant", 4), input("fi", "fᵢ", 10), input("A", "A", 3)], result: "Me", compute: ({ li, n, fant, fi, A }) => (fi > 0 && A > 0 && n > 0 ? li + ((n / 2 - fant) / fi) * A : NaN) },
+  "datos-agrupados-intervalos#Moda exacta": { inputs: [input("li", "Lᵢ", 11), input("d1", "d₁", 6), input("d2", "d₂", 4), input("A", "A", 3)], result: "Mo", compute: ({ li, d1, d2, A }) => (d1 >= 0 && d2 >= 0 && d1 + d2 > 0 && A > 0 ? li + (d1 / (d1 + d2)) * A : NaN) },
 };
 
 /** Fórmulas de referencia de una clase (vacío si la clase no tiene). */

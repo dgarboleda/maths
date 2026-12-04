@@ -67,6 +67,7 @@ export const PERU_MAP: Record<string, { competency: PeruCompetency; grade: PeruG
   pitagoras: { competency: "forma", grade: 3 },
   semejanza: { competency: "forma", grade: 3 },
   "media-mediana-moda": { competency: "datos", grade: 1 },
+  "datos-agrupados-intervalos": { competency: "datos", grade: 3 },
   "probabilidad-simple": { competency: "datos", grade: 2 },
   "probabilidad-compuesta": { competency: "datos", grade: 4 },
   "sistemas-ecuaciones": { competency: "regularidad", grade: 3 },

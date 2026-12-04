@@ -576,6 +576,15 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     ]
   },
   {
+    "id": "datos-agrupados-intervalos",
+    "unitId": "datos",
+    "title": "Datos agrupados e intervalos",
+    "prerequisites": [
+      "tablas-frecuencia",
+      "media-mediana-moda"
+    ]
+  },
+  {
     "id": "probabilidad-simple",
     "unitId": "datos",
     "title": "Probabilidad de un suceso",

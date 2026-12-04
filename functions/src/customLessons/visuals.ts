@@ -25,7 +25,7 @@ export const VISUAL_CATALOG = [
   ["trig", "Trigonometría", "Geometría"], ["net", "Desarrollo plano", "Geometría"], ["metric", "Unidades de medida", "Geometría"],
   ["data", "Datos y media", "Datos y probabilidad"], ["probability", "Probabilidad", "Datos y probabilidad"],
   ["tree", "Árbol de probabilidad", "Datos y probabilidad"], ["boxplot", "Diagrama de caja", "Datos y probabilidad"],
-  ["counting", "Conteo", "Datos y probabilidad"], ["two-way", "Tabla de doble entrada", "Datos y probabilidad"], ["frequency", "Frecuencias", "Datos y probabilidad"],
+  ["counting", "Conteo", "Datos y probabilidad"], ["two-way", "Tabla de doble entrada", "Datos y probabilidad"], ["frequency", "Frecuencias", "Datos y probabilidad"], ["grouped-data", "Datos agrupados e intervalos", "Datos y probabilidad"],
 ] as const satisfies readonly (readonly [Visual, string, string])[];
 
 export type LessonVisualKind = Visual | "custom-number-line";

@@ -89,6 +89,7 @@ describe("Modelos visuales de las clases", () => {
       "numeros-romanos": "roman",
       "tablas-frecuencia": "frequency",
       "graficos-estadisticos": "frequency",
+      "datos-agrupados-intervalos": "grouped-data",
       "area-superficie": "net",
       "sistema-metrico": "metric",
       factorizacion: "trinomial",
@@ -128,5 +129,22 @@ describe("Modelos visuales de las clases", () => {
     expect(expandScientific(1, -6)).toBe("0,000001");
     expect(expandScientific(4.7, 0)).toBe("4,7");
     expect(expandScientific(9.9, 8)).toBe("990 000 000");
+  });
+
+  test("datos agrupados recalcula media, mediana, moda e histograma y arma intervalos", async () => {
+    const { container } = render(<LearningVisual kind="grouped-data" />);
+    expect(await screen.findByText("n = 20")).toBeInTheDocument();
+    expect(screen.getByText("320 ÷ 20 = 16")).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sumar 1 a la frecuencia de [0 − 10>" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sumar 1 a la frecuencia de [0 − 10>" }));
+    expect(screen.getByText("n = 22")).toBeInTheDocument();
+    expect(screen.getByText("330 ÷ 22 = 15")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Constructor de intervalos" }));
+    expect(screen.getByText("Cajón 1: [4 − 8>")).toBeInTheDocument();
+    expect(screen.getByText("Cajón 4: [16 − 20]")).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

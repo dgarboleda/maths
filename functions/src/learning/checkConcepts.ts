@@ -636,4 +636,15 @@ export const CHECK_CONCEPTS: Record<string, Question> = {
     1,
     "Un gráfico circular muestra frecuencias relativas: el mismo ángulo indica la misma parte del total, no la misma cantidad.",
   ),
+  "datos-agrupados-intervalos": c(
+    "q0",
+    "En una tabla de intervalos [4 − 8>, [8 − 12>, [12 − 16>, [16 − 20], ¿por qué el último intervalo lleva corchete cerrado ] al final?",
+    [
+      ["Porque todos los intervalos siempre incluyen sus dos extremos", "Si todos incluyeran ambos extremos, un valor como 8 se contaría dos veces en dos filas distintas."],
+      "Para incluir al dato mayor (20) sin contar dos veces los límites que separan intervalos vecinos",
+      ["Porque el último intervalo tiene mayor amplitud que los demás", "Todos los intervalos conservan la misma amplitud A = 4."],
+    ],
+    1,
+    "Los intervalos previos son semiabiertos [Lᵢ − Lₛ> para no duplicar valores en el borde; solo el último se cierra con ] para incluir el máximo.",
+  ),
 };

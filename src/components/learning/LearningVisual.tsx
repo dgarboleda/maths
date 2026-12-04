@@ -78,6 +78,7 @@ const topicVisual = (name: keyof typeof import("./TopicVisuals")) =>
 const SieveVisual = topicVisual("SieveVisual");
 const RomanVisual = topicVisual("RomanVisual");
 const FrequencyVisual = topicVisual("FrequencyVisual");
+const GroupedDataVisual = topicVisual("GroupedDataVisual");
 const NetVisual = topicVisual("NetVisual");
 const MetricVisual = topicVisual("MetricVisual");
 const TrinomialVisual = topicVisual("TrinomialVisual");
@@ -341,6 +342,7 @@ const OWN_VISUALS: Partial<Record<Visual, React.ComponentType<{ id: string }>>> 
   sieve: SieveVisual,
   roman: RomanVisual,
   frequency: FrequencyVisual,
+  "grouped-data": GroupedDataVisual,
   net: NetVisual,
   metric: MetricVisual,
   trinomial: TrinomialVisual,

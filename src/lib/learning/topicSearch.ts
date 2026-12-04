@@ -67,6 +67,7 @@ const SCHOOL_NAMES: Record<string, string[]> = {
   "tales-congruencia": ["Tales", "congruencia", "triángulos congruentes", "sombras"],
   "tablas-frecuencia": ["frecuencia absoluta", "frecuencia relativa", "estadística", "encuestas"],
   "graficos-estadisticos": ["gráfico de barras", "pictograma", "gráfico circular", "diagrama de sectores", "estadística"],
+  "datos-agrupados-intervalos": ["intervalos", "datos agrupados", "marca de clase", "amplitud", "media agrupada", "mediana exacta", "moda exacta", "histograma", "medidas de tendencia central"],
 };
 
 const STOPWORDS = new Set(["de", "del", "la", "el", "los", "las", "lo", "y", "e", "o", "en", "a", "al", "un", "una", "unos", "unas", "con", "por", "para", "que", "como", "sobre", "tema", "temas"]);
