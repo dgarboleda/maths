@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { functionsFingerprint } from "./functions-fingerprint.mjs";
 
 const appURL = process.env.MATHS_APP_URL;
 const project = process.env.FIREBASE_PROJECT_ID;
@@ -14,9 +15,15 @@ for (const [name, url] of [
   const response = await fetch(url, { signal: AbortSignal.timeout(20_000), cache: "no-store" });
   if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
   const status = await response.json();
-  if (status.service !== name || status.protocol !== 18 || status.release !== release) {
-    throw new Error(`${name}: versión incompatible o distinta del commit esperado.`);
+  // Functions se identifica por la huella de functions/ (como en
+  // check-functions-release): un cambio solo de frontend no la redespliega.
+  // Los despliegues anteriores a la huella solo anuncian el commit.
+  const sameCode = name === "maths-functions" && status.fingerprint
+    ? status.fingerprint === functionsFingerprint()
+    : status.release === release;
+  if (status.service !== name || status.protocol !== 18 || !sameCode) {
+    throw new Error(`${name}: versión incompatible o distinta del código esperado.`);
   }
-  console.log(`${name}: ${release}, protocolo 18 confirmado.`);
+  console.log(`${name}: ${status.release}, protocolo 18 confirmado.`);
 }
 console.log("Frontend y Functions coinciden. Las reglas e índices se despliegan juntos con npm run deploy:all; estos endpoints no certifican su contenido.");
