@@ -16,7 +16,7 @@ async function practice(page: Page, lessonId: string, game: Game) {
   const profile = await crearHijo(page, { nombre: "Alex", nacimiento: "2012-06-12" });
   const childId = await entrarAlEspacio(page, profile.nombre, profile.pin);
   await page.goto(`/jugar/${childId}/aprende/${lessonId}`);
-  await page.getByRole("button", { name: "Práctica", exact: true }).click();
+  await page.getByRole("button", { name: "¡Ahora Tú Solo!", exact: true }).click();
   return getLesson(lessonId)!;
 }
 
@@ -189,7 +189,7 @@ test("Cohete: fracción exacta, sin reloj por defecto y recuperación de respues
   await expect(page.getByRole("textbox", { name: /Tu respuesta/ })).toHaveValue("2/6");
   await expect(page.getByText("Tu respuesta es correcta. Revisa por qué funciona.", { exact: true })).toBeVisible();
   // La respuesta persistida sigue en el ejercicio de práctica, sin salto a evaluación.
-  await expect(page.getByRole("heading", { name: "Práctica", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "4. ¡Ahora Tú Solo!", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 

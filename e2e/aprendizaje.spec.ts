@@ -72,15 +72,19 @@ test("clase, ejemplos, práctica con reintento, comprobación y aplicación con 
   ).toBeVisible();
   for (let i = 1; i < lesson.examples.length; i++) {
     // Desde el segundo ejemplo, el alumno justifica cada paso antes de leerlo;
-    // es opcional y no impide continuar.
+    // es opcional y no impide continuar. La ficha muestra todos los ejemplos a
+    // la vez, así que cada búsqueda se limita a la tarjeta de su ejemplo.
+    const example = page
+      .getByRole("article")
+      .filter({ hasText: `Ejemplo ${i + 1} de ${lesson.examples.length}` });
     const step = lesson.examples[i].steps[0];
-    await page
+    await example
       .getByRole("group", { name: "¿Por qué se hace este paso?" })
       .first()
       .getByRole("button", { name: step.why, exact: true })
       .click();
-    await expect(page.getByText("Lo explicaste tú").first()).toBeVisible();
-    await expect(page.getByText(step.why, { exact: true })).toBeVisible();
+    await expect(example.getByText("Lo explicaste tú").first()).toBeVisible();
+    await expect(example.getByText(step.why, { exact: true }).first()).toBeVisible();
   }
   await page.getByRole("button", { name: "Ahora, hazlo con ayuda" }).click();
   // Un error recibe el feedback propio de esa alternativa y permite reintentar.
@@ -175,7 +179,7 @@ test("consultar la explicación durante la comprobación registra apoyo y no sim
   await expect(plan.getByText("1. Resuelve sin pistas", { exact: true })).toBeVisible();
   await expect(plan.getByRole("button", { name: "Releer la explicación" })).toHaveCount(0);
   await plan.getByRole("button", { name: "Ir a la práctica" }).click();
-  await expect(page.getByRole("heading", { name: "Práctica", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "4. ¡Ahora Tú Solo!", exact: true })).toBeVisible();
 });
 
 test("El apagón responde a decisiones, se guarda y funciona en una cuenta sin niveles", async ({
