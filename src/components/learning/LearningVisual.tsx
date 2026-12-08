@@ -82,6 +82,8 @@ const GroupedDataVisual = topicVisual("GroupedDataVisual");
 const NetVisual = topicVisual("NetVisual");
 const MetricVisual = topicVisual("MetricVisual");
 const TrinomialVisual = topicVisual("TrinomialVisual");
+const ShadedVisual = topicVisual("ShadedVisual");
+const CircumferenceVisual = topicVisual("CircumferenceVisual");
 
 // Productos notables y distributiva: modelos de área propios de álgebra.
 const algebraVisual = (name: "BinomialSquareVisual" | "DistributiveVisual" | "ExpressionVisual") =>
@@ -346,6 +348,8 @@ const OWN_VISUALS: Partial<Record<Visual, React.ComponentType<{ id: string }>>> 
   net: NetVisual,
   metric: MetricVisual,
   trinomial: TrinomialVisual,
+  shaded: ShadedVisual,
+  circumference: CircumferenceVisual,
   balance: ({ id }) => <BalanceVisual id={id} initial="balance" />,
   equation: ({ id }) => <BalanceVisual id={id} initial="equation" />,
 };

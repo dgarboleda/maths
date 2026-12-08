@@ -36,6 +36,7 @@ import {
 } from "./advancedTopics";
 import { COMPOUND_RULE_LESSONS, MIXED_NUMBER_LESSONS, NUMBER_THEORY_LESSONS, REAL_NUMBER_LESSONS } from "./numberTopics";
 import { FACTORING_LESSONS, LOGARITHM_LESSONS } from "./algebraTopics";
+import { CIRCUMFERENCE_LESSONS, SHADED_LESSONS } from "./regionsCircles";
 import { AREA_LESSONS, FIGURE_LESSONS, METRIC_LESSONS, THALES_LESSONS } from "./geometryTopics";
 import { STATISTICS_LESSONS } from "./dataTopics";
 import type { Lesson } from "./types";
@@ -74,7 +75,9 @@ export const LESSONS: Lesson[] = [
   ...ANGLE_LESSONS,
   ...FIGURE_LESSONS,
   ...GEOMETRY_LESSONS,
+  ...CIRCUMFERENCE_LESSONS,
   ...AREA_LESSONS,
+  ...SHADED_LESSONS,
   ...SIMILARITY_LESSONS,
   ...THALES_LESSONS,
   ...TRANSFORMATION_LESSONS,

@@ -97,6 +97,8 @@ export const PERU_MAP: Record<string, { competency: PeruCompetency; grade: PeruG
   "clasificacion-figuras": { competency: "forma", grade: 1 },
   "rectas-paralelas": { competency: "forma", grade: 1 },
   "areas-poligonos": { competency: "forma", grade: 1 },
+  "areas-sombreadas": { competency: "forma", grade: 2 },
+  circunferencias: { competency: "forma", grade: 2 },
   "area-superficie": { competency: "forma", grade: 2 },
   "tales-congruencia": { competency: "forma", grade: 3 },
   "tablas-frecuencia": { competency: "datos", grade: 1 },

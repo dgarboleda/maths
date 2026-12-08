@@ -25,6 +25,21 @@ El programa tenía MCD y MCM, pero no enseñaba qué es un número primo, y le f
 
 Un modelo existente se reutiliza solo si sus retos corresponden al tema (por ejemplo, «construye un triángulo isósceles» en `angles`). Para seis temas no había ninguno adecuado, así que se crearon en `src/components/learning/TopicVisuals.tsx`. Ese archivo se carga solo en las clases que lo usan.
 
+## Segunda ampliación: áreas sombreadas y circunferencias
+
+Dos clases más para 2.° de secundaria (Forma y localización), con la misma plantilla y pruebas:
+
+| Clase | Unidad | Bases | CNEB | Modelo |
+| --- | --- | --- | --- | --- |
+| `areas-sombreadas` | Geometría | areas-poligonos, circulo | Forma, 2.° | `shaded` (nuevo) |
+| `circunferencias` | Geometría | circulo, angulos, pitagoras | Forma, 2.° | `circumference` (nuevo) |
+
+- `areas-sombreadas`: restar el hueco (marcos, esquinas de un cuadrado con círculo inscrito, triángulo dentro de un rectángulo), sumar partes (ventana con semicírculo) y despejar una medida. π ≈ 3,14.
+- `circunferencias`: elementos, ángulo central, ángulo inscrito y arco, ángulo en una semicircunferencia, longitud de arco, tangente (Pitágoras) y cuerda (Pitágoras con la mitad).
+- Figuras nuevas en `figures.ts`: `shaded` y `circumference`, dibujadas en `QuestionFigure.tsx`. Modelos nuevos en `TopicVisuals.tsx`.
+- El grado CNEB 2.° de Forma exige ahora también estas dos clases. Los bancos existentes no cambian.
+- La revisión docente independiente sigue pendiente (`pending-teacher-review`).
+
 ## Cambios en clases existentes
 
 - `mcd-mcm` exige `numeros-primos`: su tabla pide primos que antes no se explicaban. Su definición de «número primo» se unifica con la de la clase nueva.

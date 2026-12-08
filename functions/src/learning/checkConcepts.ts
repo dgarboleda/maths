@@ -581,6 +581,28 @@ export const CHECK_CONCEPTS: Record<string, Question> = {
     1,
     "Dos rectas son paralelas exactamente cuando forman con una secante ángulos correspondientes iguales.",
   ),
+  "areas-sombreadas": c(
+    "q0",
+    "Una región sombreada rodea un hueco que está dentro de un rectángulo. ¿Por qué su área es la del rectángulo menos la del hueco?",
+    [
+      ["Porque las áreas siempre se restan", "A veces se suman: cuando las partes están una al lado de otra y todas se sombrean."],
+      "Porque el hueco forma parte del rectángulo pero no del sombreado, así que su área hay que quitarla",
+      ["Porque el hueco tiene más lados que el rectángulo", "El número de lados no decide si se resta."],
+    ],
+    1,
+    "El hueco ya estaba contado dentro del rectángulo completo; al restarlo queda solo la parte sombreada.",
+  ),
+  "circunferencias": c(
+    "q0",
+    "¿Por qué todo ángulo inscrito que abarca un diámetro mide 90°?",
+    [
+      ["Porque un diámetro mide el doble del radio", "Esa relación es entre longitudes, no entre ángulos."],
+      "Porque abarca un arco de 180° y el ángulo inscrito mide la mitad de su arco",
+      ["Porque todos los ángulos de una circunferencia son rectos", "Solo lo son los que abarcan una media vuelta."],
+    ],
+    1,
+    "El diámetro divide la circunferencia en dos arcos de 180°; el inscrito mide la mitad: 180 ÷ 2 = 90°.",
+  ),
   "areas-poligonos": c(
     "q0",
     "Un rectángulo y un paralelogramo tienen la misma base y la misma altura. ¿Cómo son sus áreas?",

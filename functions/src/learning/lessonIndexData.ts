@@ -483,6 +483,16 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     ]
   },
   {
+    "id": "circunferencias",
+    "unitId": "geometria",
+    "title": "Circunferencia: arcos, ángulos, tangente y cuerda",
+    "prerequisites": [
+      "circulo",
+      "angulos",
+      "pitagoras"
+    ]
+  },
+  {
     "id": "areas-poligonos",
     "unitId": "geometria",
     "title": "Área de paralelogramos, trapecios y polígonos regulares",
@@ -496,6 +506,15 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     "title": "Área lateral y total de prismas y cilindros",
     "prerequisites": [
       "volumen"
+    ]
+  },
+  {
+    "id": "areas-sombreadas",
+    "unitId": "geometria",
+    "title": "Áreas sombreadas: restar y sumar regiones",
+    "prerequisites": [
+      "areas-poligonos",
+      "circulo"
     ]
   },
   {

@@ -667,3 +667,123 @@ export function GroupedDataVisual({ id }: { id: string }) {
     </div>
   );
 }
+
+/** Región sombreada: área de la figura completa menos (o más) la parte coloreada. */
+export function ShadedVisual({ id }: { id: string }) {
+  const [shape, setShape] = useState("marco");
+  const [w, setW] = useState(8);
+  const [h, setH] = useState(8);
+  const [t, setT] = useState(1);
+  const [side, setSide] = useState(6);
+  const [base, setBase] = useState(6);
+  const [alto, setAlto] = useState(4);
+  const u = 12;
+  let whole = 0;
+  let part = 0;
+  let shaded = 0;
+  let text: string;
+  if (shape === "marco") {
+    whole = w * h;
+    part = (w - 2 * t) * (h - 2 * t);
+    shaded = whole - part;
+    text = `Marco = rectángulo − hueco = ${w} × ${h} − ${w - 2 * t} × ${h - 2 * t} = ${whole} − ${part} = ${shaded} cm²`;
+  } else if (shape === "circulo") {
+    whole = side * side;
+    part = r2(PI * (side / 2) ** 2);
+    shaded = r2(whole - part);
+    text = `Esquinas = cuadrado − círculo ≈ ${side} × ${side} − 3,14 × ${num(side / 2)}² = ${whole} − ${num(part)} = ${num(shaded)} cm²`;
+  } else {
+    whole = base * alto;
+    part = r2((PI * (base / 2) ** 2) / 2);
+    shaded = r2(whole + part);
+    text = `Ventana = rectángulo + semicírculo ≈ ${base} × ${alto} + 3,14 × ${num(base / 2)}² ÷ 2 = ${whole} + ${num(part)} = ${num(shaded)} cm²`;
+  }
+  const label =
+    shape === "marco"
+      ? `Rectángulo de ${w} por ${h} con un hueco de ${w - 2 * t} por ${h - 2 * t}; el marco mide ${shaded} centímetros cuadrados.`
+      : shape === "circulo"
+        ? `Cuadrado de lado ${side} con un círculo inscrito de radio ${num(side / 2)}; las esquinas sombreadas miden ${num(shaded)} centímetros cuadrados.`
+        : `Rectángulo de ${base} por ${alto} con un semicírculo de radio ${num(base / 2)} encima; el conjunto mide ${num(shaded)} centímetros cuadrados.`;
+  return (
+    <>
+      <Toggle label="Figura" value={shape} onChange={setShape}
+        options={[["marco", "Marco"], ["circulo", "Cuadrado con círculo"], ["ventana", "Ventana con semicírculo"]]} />
+      {shape === "marco" && (
+        <>
+          <Slider id={`${id}-w`} label="Ancho (cm)" value={w} min={8} max={14} onChange={setW} />
+          <Slider id={`${id}-h`} label="Alto (cm)" value={h} min={8} max={14} onChange={setH} />
+          <Slider id={`${id}-t`} label="Grosor del marco (cm)" value={t} min={1} max={3} onChange={setT} />
+        </>
+      )}
+      {shape === "circulo" && <Slider id={`${id}-s`} label="Lado del cuadrado (cm)" value={side} min={2} max={12} onChange={setSide} />}
+      {shape === "ventana" && (
+        <>
+          <Slider id={`${id}-b`} label="Base (cm)" value={base} min={2} max={12} onChange={setBase} />
+          <Slider id={`${id}-a`} label="Altura del rectángulo (cm)" value={alto} min={1} max={10} onChange={setAlto} />
+        </>
+      )}
+      <svg role="img" viewBox="0 0 220 190" className="mx-auto w-full max-w-sm rounded-lg bg-slate-950" aria-label={label}>
+        {shape === "marco" && (
+          <path fillRule="evenodd" className="fill-amber-500/60 stroke-amber-100"
+            d={`M 10 10 h ${w * u} v ${h * u} h ${-w * u} Z M ${10 + t * u} ${10 + t * u} h ${(w - 2 * t) * u} v ${(h - 2 * t) * u} h ${-(w - 2 * t) * u} Z`} />
+        )}
+        {shape === "circulo" && (
+          <path fillRule="evenodd" className="fill-amber-500/60 stroke-amber-100"
+            d={`M 10 10 h ${side * u} v ${side * u} h ${-side * u} Z M ${10 + side * u} ${10 + (side * u) / 2} a ${(side * u) / 2} ${(side * u) / 2} 0 1 0 ${-side * u} 0 a ${(side * u) / 2} ${(side * u) / 2} 0 1 0 ${side * u} 0 Z`} />
+        )}
+        {shape === "ventana" && (
+          <path className="fill-amber-500/60 stroke-amber-100"
+            d={`M 10 ${10 + (base * u) / 2 + alto * u} v ${-alto * u} a ${(base * u) / 2} ${(base * u) / 2} 0 0 1 ${base * u} 0 v ${alto * u} Z`} />
+        )}
+      </svg>
+      <p className="text-sm font-semibold tabular-nums"><MathText text={text} /></p>
+      <Challenge goals={[
+        { text: "Haz un marco cuya área sombreada sea 32 cm².", met: shape === "marco" && shaded === 32, hint: "Con grosor 1, prueba ancho 10 y alto 8: 80 − 48." },
+        { text: "Haz que las esquinas del cuadrado con círculo midan 3,44 cm².", met: shape === "circulo" && shaded === 3.44, hint: "Prueba con un cuadrado de lado 4." },
+        { text: "Haz una ventana cuyo semicírculo tenga menos área que su rectángulo.", met: shape === "ventana" && part < whole, hint: "Aumenta la altura del rectángulo o reduce la base." },
+      ]} />
+    </>
+  );
+}
+
+/** Ángulo central, ángulo inscrito y longitud de un arco. */
+export function CircumferenceVisual({ id }: { id: string }) {
+  const [arc, setArc] = useState(100);
+  const [r, setR] = useState(5);
+  const R = 70;
+  const [cx, cy] = [110, 95];
+  const at = (deg: number): [number, number] => [cx + R * Math.cos((deg * Math.PI) / 180), cy - R * Math.sin((deg * Math.PI) / 180)];
+  const a = at(90 - arc / 2);
+  const b = at(90 + arc / 2);
+  const p = at(270);
+  const length = r2((arc / 360) * 2 * PI * r);
+  const large = arc > 180 ? 1 : 0;
+  return (
+    <>
+      <Slider id={`${id}-arc`} label="Arco AB (°)" value={arc} min={20} max={340} step={10} onChange={setArc} />
+      <Slider id={`${id}-r`} label="Radio (cm)" value={r} min={1} max={10} onChange={setR} />
+      <svg role="img" viewBox="0 0 220 190" className="mx-auto w-full max-w-sm rounded-lg bg-slate-950"
+        aria-label={`Circunferencia con un arco AB de ${arc}°. El ángulo central AOB mide ${arc}° y el ángulo inscrito APB, que abarca el mismo arco, mide ${num(arc / 2)}°.`}>
+        <circle cx={cx} cy={cy} r={R} className="fill-cyan-900/20 stroke-cyan-300" />
+        <path d={`M ${a[0]} ${a[1]} A ${R} ${R} 0 ${large} 0 ${b[0]} ${b[1]}`} className="fill-none stroke-amber-300" strokeWidth={4} />
+        <line x1={cx} y1={cy} x2={a[0]} y2={a[1]} className="stroke-rose-300" />
+        <line x1={cx} y1={cy} x2={b[0]} y2={b[1]} className="stroke-rose-300" />
+        <line x1={p[0]} y1={p[1]} x2={a[0]} y2={a[1]} className="stroke-emerald-300" />
+        <line x1={p[0]} y1={p[1]} x2={b[0]} y2={b[1]} className="stroke-emerald-300" />
+        {[["O", cx, cy + 14], ["A", a[0] + 10, a[1]], ["B", b[0] - 10, b[1]], ["P", p[0], p[1] + 14]].map(([n, x, y]) => (
+          <text key={String(n)} x={Number(x)} y={Number(y)} textAnchor="middle" className="fill-slate-200 text-[11px]">{n}</text>
+        ))}
+      </svg>
+      <p className="text-sm font-semibold tabular-nums">
+        Ángulo central AOB = arco = <strong>{arc}°</strong> · Ángulo inscrito APB = {arc} ÷ 2 = <strong>{num(arc / 2)}°</strong>
+        <br />
+        <MathText text={`Longitud del arco ≈ ${arc} ÷ 360 × 2 × 3,14 × ${r} = ${num(length)} cm`} />
+      </p>
+      <Challenge goals={[
+        { text: "Haz que el ángulo inscrito mida 40°.", met: arc === 80, hint: "El inscrito es la mitad del arco: ¿qué arco da 40°?" },
+        { text: "Pon el arco en 180° (AB es un diámetro): el ángulo inscrito mide 90°.", met: arc === 180, hint: "Un arco de media vuelta." },
+        { text: "Consigue un arco de 15,7 cm de longitud.", met: length === 15.7, hint: "Prueba un cuarto de vuelta con radio 10, o media vuelta con radio 5." },
+      ]} />
+    </>
+  );
+}
