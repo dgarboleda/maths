@@ -1,4 +1,4 @@
-import { getFirebaseFunctions } from "./firebase";
+import { getFirebase, getFirebaseFunctions } from "./firebase";
 
 /**
  * El PIN nunca se calcula ni se compara en el navegador: Functions guarda un
@@ -42,4 +42,29 @@ export function deviceAccessLink(origin: string, parentId: string, accessKey: st
 export function accessKeyFromHash(hash: string): string | null {
   const key = new URLSearchParams(hash.replace(/^#/, "")).get("k");
   return key && /^[A-Za-z0-9_-]{43}$/.test(key) ? key : null;
+}
+
+/**
+ * Clave del enlace familiar (`parents/{parentId}.deviceAccessKey`); la crea si
+ * aún no existe, igual que Ajustes. Hay que llamarla con la sesión del padre
+ * activa: sirve para que, tras entrar un hijo desde `/perfiles`, «Cambiar de
+ * usuario» pueda volver al selector (`/entrar`) sin pedir la contraseña.
+ * Devuelve `null` si no se pudo leer o crear (no debe bloquear la entrada).
+ */
+export async function ensureDeviceAccessKey(parentId: string): Promise<string | null> {
+  try {
+    const {
+      db,
+      firestore: { doc, getDoc, setDoc },
+    } = await getFirebase();
+    const ref = doc(db, "parents", parentId);
+    const stored = (await getDoc(ref)).data()?.deviceAccessKey;
+    if (typeof stored === "string" && /^[A-Za-z0-9_-]{43}$/.test(stored)) return stored;
+    const key = newAccessKey();
+    await setDoc(ref, { deviceAccessKey: key }, { merge: true });
+    return key;
+  } catch (err) {
+    console.error("No se pudo obtener la clave de acceso familiar", err);
+    return null;
+  }
 }

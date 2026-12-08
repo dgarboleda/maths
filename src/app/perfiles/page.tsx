@@ -7,8 +7,8 @@ import { useRouter } from "next/navigation";
 import { signOut, signInWithCustomToken } from "firebase/auth";
 import { childHome, useAuth } from "@/lib/AuthProvider";
 import { getFirebase } from "@/lib/firebase";
-import { confirmChildPin, setChildPin } from "@/lib/pin";
-import { clearChildEntryPath } from "@/lib/childEntry";
+import { confirmChildPin, ensureDeviceAccessKey, setChildPin } from "@/lib/pin";
+import { clearChildEntryPath, saveChildEntryPath } from "@/lib/childEntry";
 import { Avatar } from "@/components/world/Avatar";
 import { useDialogFocus } from "@/components/world/useDialogFocus";
 import { ChildPinEntry } from "@/components/family/ChildPinEntry";
@@ -249,10 +249,14 @@ function PinDialog({ child, onClose }: { child: ChildDoc; onClose: () => void })
     }
     if (typeof result === "object") {
       try {
+        // Con la sesión del padre aún activa, se lee la clave del enlace
+        // familiar: al pasar a la sesión infantil ya no habría permiso.
+        const accessKey = await ensureDeviceAccessKey(user.uid);
         const { auth } = await getFirebase();
         const { user: childUser } = await signInWithCustomToken(auth, result.token);
         await childUser.getIdTokenResult();
-        clearChildEntryPath();
+        if (accessKey) saveChildEntryPath(user.uid, accessKey);
+        else clearChildEntryPath();
         router.push(`/jugar/${child.id}`);
         return;
       } catch (err) {
