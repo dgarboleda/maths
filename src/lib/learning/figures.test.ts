@@ -35,6 +35,7 @@ const COVERAGE: Record<string, number> = {
   "areas-poligonos": 20,
   "areas-sombreadas": 25,
   circunferencias: 20,
+  "area-esfera": 15,
   "perimetro-area": 15,
   "area-superficie": 20,
   transformaciones: 20,

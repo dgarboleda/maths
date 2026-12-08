@@ -94,6 +94,8 @@ describe("Modelos visuales de las clases", () => {
       "sistema-metrico": "metric",
       "areas-sombreadas": "shaded",
       circunferencias: "circumference",
+      "porcentajes-sucesivos": "successive",
+      "area-esfera": "sphere",
       factorizacion: "trinomial",
       "fracciones-algebraicas": "trinomial",
     };

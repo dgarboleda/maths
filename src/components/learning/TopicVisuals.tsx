@@ -787,3 +787,77 @@ export function CircumferenceVisual({ id }: { id: string }) {
     </>
   );
 }
+
+/** Dos cambios porcentuales seguidos sobre un precio de 100. */
+export function SuccessiveVisual({ id }: { id: string }) {
+  const [a, setA] = useState(10);
+  const [b, setB] = useState(10);
+  const after1 = (100 * (100 + a)) / 100;
+  const after2 = ((100 + a) * (100 + b)) / 100;
+  const total = after2 - 100;
+  const bars = [["Inicio", 100], ["Tras el 1.º", after1], ["Tras el 2.º", after2]] as const;
+  const top = Math.max(...bars.map(([, x]) => x), 100);
+  const verb = (x: number) => (x > 0 ? "aumento" : x < 0 ? "descuento" : "cambio");
+  return (
+    <>
+      <Slider id={`${id}-a`} label="Primer cambio (%)" value={a} min={-50} max={50} step={5} onChange={setA} />
+      <Slider id={`${id}-b`} label="Segundo cambio (%)" value={b} min={-50} max={50} step={5} onChange={setB} />
+      <svg role="img" viewBox="0 0 260 150" className="mx-auto w-full max-w-sm rounded-lg bg-slate-950"
+        aria-label={`Un precio de 100 pasa a ${num(after1)} tras el primer cambio de ${a}% y a ${num(after2)} tras el segundo de ${b}%.`}>
+        {bars.map(([name, value], i) => {
+          const h = (value / top) * 90;
+          return (
+            <g key={name}>
+              <rect x={25 + i * 80} y={110 - h} width={50} height={h} className={i === 0 ? "fill-slate-500" : "fill-cyan-600"} />
+              <text x={50 + i * 80} y={104 - h} textAnchor="middle" className="fill-slate-100 text-[11px] font-bold">{num(value)}</text>
+              <text x={50 + i * 80} y={128} textAnchor="middle" className="fill-slate-300 text-[10px]">{name}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <p className="text-sm font-semibold tabular-nums">
+        <MathText text={`100 × ${num((100 + a) / 100)} × ${num((100 + b) / 100)} = ${num(after2)}`} /><br />
+        Cambio total: <strong>{num(total)}%</strong> ({verb(total)} único equivalente de {num(Math.abs(total))}%)
+        {a + b !== total && <> · No es {num(a + b)}%: los porcentajes no se suman.</>}
+      </p>
+      <Challenge goals={[
+        { text: "Sube 20% y baja 20%: el precio final debe ser 96.", met: a === 20 && b === -20, hint: "El segundo 20% se calcula sobre 120." },
+        { text: "Consigue dos descuentos seguidos que equivalgan a un descuento único de 40%.", met: a < 0 && b < 0 && total === -40, hint: "Prueba 20% y 25%: 0,8 × 0,75." },
+        { text: "Encuentra un aumento y un descuento (ninguno en 0) que dejen el precio otra vez en 100.", met: a !== 0 && b !== 0 && after2 === 100, hint: "El descuento debe ser menor que el aumento: prueba +25% y luego una baja de 20%." },
+      ]} />
+    </>
+  );
+}
+
+/** Superficie de la esfera frente al círculo máximo y al cilindro que la envuelve. */
+export function SphereVisual({ id }: { id: string }) {
+  const [r, setR] = useState(5);
+  const circle = r2(PI * r * r);
+  const sphere = r2(4 * PI * r * r);
+  const half = r2(2 * PI * r * r);
+  const lateral = r2(2 * PI * r * 2 * r);
+  const s = 9;
+  return (
+    <>
+      <Slider id={`${id}-r`} label="Radio de la esfera (cm)" value={r} min={1} max={10} onChange={setR} />
+      <svg role="img" viewBox="0 0 260 150" className="mx-auto w-full max-w-sm rounded-lg bg-slate-950"
+        aria-label={`Esfera de radio ${r} dentro de un cilindro de radio ${r} y altura ${2 * r}. Su superficie, ${num(sphere)} centímetros cuadrados, es cuatro veces el área del círculo máximo, ${num(circle)}.`}>
+        <rect x={130 - r * s} y={75 - r * s} width={2 * r * s} height={2 * r * s} className="fill-cyan-900/30 stroke-cyan-300" />
+        <circle cx={130} cy={75} r={r * s} className="fill-amber-500/50 stroke-amber-100" />
+        <line x1={130} y1={75} x2={130 + r * s} y2={75} className="stroke-rose-300" strokeWidth={2} />
+        <text x={130 + (r * s) / 2} y={69} textAnchor="middle" className="fill-slate-100 text-[11px] font-bold">r = {r}</text>
+      </svg>
+      <p className="text-sm font-semibold tabular-nums">
+        <MathText text={`Círculo máximo ≈ 3,14 × ${r}² = ${num(circle)} cm²`} /><br />
+        <MathText text={`Esfera ≈ 4 × 3,14 × ${r}² = ${num(sphere)} cm² (4 círculos máximos)`} /><br />
+        <MathText text={`Cilindro que la envuelve, área lateral ≈ 2 × 3,14 × ${r} × ${2 * r} = ${num(lateral)} cm²`} /><br />
+        Media esfera (parte curva) = <strong>{num(half)} cm²</strong>
+      </p>
+      <Challenge goals={[
+        { text: "Consigue una esfera cuya superficie sea 1017,36 cm².", met: sphere === 1017.36, hint: "Divide entre 4 × 3,14 y saca la raíz cuadrada." },
+        { text: "Haz que el cilindro que envuelve a la esfera tenga un área lateral de 12,56 cm².", met: lateral === 12.56, hint: "Es igual a la superficie de la esfera: prueba con el radio más pequeño." },
+        { text: "Haz que la superficie de la esfera quede entre 500 y 700 cm².", met: sphere > 500 && sphere < 700, hint: "Prueba radios entre 6 y 8." },
+      ]} />
+    </>
+  );
+}

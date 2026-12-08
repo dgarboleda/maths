@@ -63,6 +63,8 @@ const SCHOOL_NAMES: Record<string, string[]> = {
   "clasificacion-figuras": ["tipos de triángulos", "isósceles", "equilátero", "escaleno", "cuadriláteros", "paralelogramos"],
   "rectas-paralelas": ["ángulos alternos", "ángulos correspondientes", "secante", "perpendiculares"],
   "areas-sombreadas": ["área sombreada", "región sombreada", "marco", "corona circular", "figuras compuestas", "esquinas", "ventana con semicírculo"],
+  "porcentajes-sucesivos": ["descuentos sucesivos", "aumentos sucesivos", "factor multiplicativo", "descuento único", "aumento único", "porcentaje sobre porcentaje"],
+  "area-esfera": ["área de la esfera", "superficie de la esfera", "4πr²", "media esfera", "cúpula", "esfera"],
   circunferencias: ["circunferencia", "ángulo central", "ángulo inscrito", "arco", "cuerda", "tangente", "secante", "longitud de arco"],
   "areas-poligonos": ["área del trapecio", "área del rombo", "polígonos regulares", "apotema"],
   "area-superficie": ["área lateral", "área total", "desarrollo plano", "prismas", "cilindros"],

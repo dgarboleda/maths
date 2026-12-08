@@ -247,6 +247,14 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     ]
   },
   {
+    "id": "porcentajes-sucesivos",
+    "unitId": "proporcionalidad",
+    "title": "Aumentos y descuentos sucesivos",
+    "prerequisites": [
+      "porcentajes-aplicados"
+    ]
+  },
+  {
     "id": "interes-compuesto",
     "unitId": "proporcionalidad",
     "title": "Interés simple y compuesto",
@@ -514,6 +522,15 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     "title": "Áreas sombreadas: restar y sumar regiones",
     "prerequisites": [
       "areas-poligonos",
+      "circulo"
+    ]
+  },
+  {
+    "id": "area-esfera",
+    "unitId": "geometria",
+    "title": "Área de la superficie de la esfera",
+    "prerequisites": [
+      "area-superficie",
       "circulo"
     ]
   },

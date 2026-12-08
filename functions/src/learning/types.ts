@@ -116,7 +116,9 @@ export type Visual =
   | "metric"
   | "trinomial"
   | "shaded"
-  | "circumference";
+  | "circumference"
+  | "successive"
+  | "sphere";
 export type UnitId =
   | "numeros"
   | "fracciones"

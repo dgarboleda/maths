@@ -581,6 +581,28 @@ export const CHECK_CONCEPTS: Record<string, Question> = {
     1,
     "Dos rectas son paralelas exactamente cuando forman con una secante ángulos correspondientes iguales.",
   ),
+  "porcentajes-sucesivos": c(
+    "q0",
+    "Un descuento de 10% y otro de 10% sobre el precio ya rebajado dan 19% de descuento total, no 20%. ¿Por qué?",
+    [
+      ["Porque el segundo descuento se aplica sobre el precio original", "Es al revés: se aplica sobre el precio ya rebajado."],
+      "Porque el segundo 10% se calcula sobre un precio menor, así que descuenta menos que el primero",
+      ["Porque 0,9 + 0,9 es menor que 2", "Los factores no se suman: se multiplican, y 0,9 × 0,9 = 0,81."],
+    ],
+    1,
+    "El primer descuento quita 10 de 100 y el segundo quita 10% de 90, es decir, 9: en total 19.",
+  ),
+  "area-esfera": c(
+    "q0",
+    "La superficie de una esfera se mide en centímetros cuadrados, aunque la esfera sea un cuerpo. ¿Por qué?",
+    [
+      ["Porque la esfera es redonda y no tiene volumen", "La esfera sí tiene volumen; pero la superficie es otra magnitud."],
+      "Porque la superficie es la cubierta del cuerpo: un área, que se mide con unidades cuadradas",
+      ["Porque el radio siempre se mide en cm²", "El radio es una longitud y se mide en cm; es la superficie la que se mide en cm²."],
+    ],
+    1,
+    "Lo que se cubre con pintura o cuero es una superficie, es decir, un área; el volumen es lo que cabe dentro.",
+  ),
   "areas-sombreadas": c(
     "q0",
     "Una región sombreada rodea un hueco que está dentro de un rectángulo. ¿Por qué su área es la del rectángulo menos la del hueco?",

@@ -40,6 +40,17 @@ Dos clases más para 2.° de secundaria (Forma y localización), con la misma pl
 - El grado CNEB 2.° de Forma exige ahora también estas dos clases. Los bancos existentes no cambian.
 - La revisión docente independiente sigue pendiente (`pending-teacher-review`).
 
+## Tercera ampliación: porcentajes sucesivos y superficie de la esfera
+
+| Clase | Unidad | Bases | CNEB | Modelo |
+| --- | --- | --- | --- | --- |
+| `porcentajes-sucesivos` | Proporcionalidad | porcentajes-aplicados | Cantidad, 2.° | `successive` (nuevo) |
+| `area-esfera` | Geometría | area-superficie, circulo | Forma, 2.° | `sphere` (nuevo) |
+
+- `porcentajes-sucesivos`: cada cambio es un factor (1 ± p/100), los factores se multiplican, descuento o aumento único equivalente (dos descuentos de 10% dan 19%, no 20%) y problema inverso (precio inicial = final ÷ factor total). `porcentajes-aplicados` no cambia.
+- `area-esfera`: A = 4πr² como cuatro círculos máximos, equivalencia con el área lateral del cilindro que la envuelve, media esfera (2πr²) y radio a partir de la superficie. El volumen de la esfera sigue en `volumen-conos-esferas` (5.°).
+- Estas dos clases también cuentan para el grado CNEB 2.° de Cantidad y de Forma.
+
 ## Cambios en clases existentes
 
 - `mcd-mcm` exige `numeros-primos`: su tabla pide primos que antes no se explicaban. Su definición de «número primo» se unifica con la de la clase nueva.
