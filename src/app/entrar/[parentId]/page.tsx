@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { signInWithCustomToken } from "firebase/auth";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { getFirebase, getFirebaseFunctions } from "@/lib/firebase";
 import { accessKeyFromHash } from "@/lib/pin";
@@ -124,6 +125,15 @@ export default function EntrarPage() {
             ))}
           </div>
         )}
+
+        <p className="text-center">
+          <Link
+            href="/login"
+            className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-indigo-200/80 underline-offset-4 hover:text-white hover:underline"
+          >
+            Panel de padre
+          </Link>
+        </p>
       </div>
     </main>
   );

@@ -51,6 +51,12 @@ describe("EntrarPage — sesión propia del hijo", () => {
     vi.clearAllMocks();
   });
 
+  test("ofrece «Panel de padre», que lleva al login del adulto", async () => {
+    render(<EntrarPage />);
+    const link = await screen.findByRole("link", { name: "Panel de padre" });
+    expect(link).toHaveAttribute("href", "/login");
+  });
+
   test("sin la clave del enlace no pide la lista y explica qué hacer", async () => {
     window.location.hash = "";
     render(<EntrarPage />);
