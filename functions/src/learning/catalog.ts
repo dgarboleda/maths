@@ -38,6 +38,7 @@ import { COMPOUND_RULE_LESSONS, MIXED_NUMBER_LESSONS, NUMBER_THEORY_LESSONS, REA
 import { FACTORING_LESSONS, LOGARITHM_LESSONS } from "./algebraTopics";
 import { CIRCUMFERENCE_LESSONS, SHADED_LESSONS } from "./regionsCircles";
 import { SPHERE_LESSONS, SUCCESSIVE_LESSONS } from "./successiveSphere";
+import { VARIABLE_TYPE_LESSONS } from "./variableTypes";
 import { AREA_LESSONS, FIGURE_LESSONS, METRIC_LESSONS, THALES_LESSONS } from "./geometryTopics";
 import { STATISTICS_LESSONS } from "./dataTopics";
 import type { Lesson } from "./types";
@@ -88,6 +89,7 @@ export const LESSONS: Lesson[] = [
   ...SOLID_LESSONS,
   ...TRIGONOMETRY_LESSONS,
   ...STATISTICS_LESSONS,
+  ...VARIABLE_TYPE_LESSONS,
   ...DATA_LESSONS,
   ...SPREAD_LESSONS,
   ...COUNTING_LESSONS,

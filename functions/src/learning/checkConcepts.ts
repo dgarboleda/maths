@@ -581,6 +581,17 @@ export const CHECK_CONCEPTS: Record<string, Question> = {
     1,
     "Dos rectas son paralelas exactamente cuando forman con una secante ángulos correspondientes iguales.",
   ),
+  "variables-discretas-continuas": c(
+    "q0",
+    "No existe una familia con 2,5 hijos, pero un estudiante sí puede estudiar 2,5 horas. ¿Qué lo explica?",
+    [
+      ["Que las horas son un número más grande", "El tamaño del número no decide el tipo de variable."],
+      "Que los hijos se cuentan (discreta) y las horas se miden (continua): entre 2 y 3 horas caben infinitos valores",
+      ["Que los decimales solo se usan con el tiempo", "Los decimales sirven para cualquier magnitud que se mida, como el peso o la estatura."],
+    ],
+    1,
+    "Una variable discreta toma valores separados porque se cuenta; una continua se mide y admite cualquier valor intermedio.",
+  ),
   "porcentajes-sucesivos": c(
     "q0",
     "Un descuento de 10% y otro de 10% sobre el precio ya rebajado dan 19% de descuento total, no 20%. ¿Por qué?",

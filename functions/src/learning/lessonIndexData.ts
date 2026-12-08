@@ -604,6 +604,14 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     ]
   },
   {
+    "id": "variables-discretas-continuas",
+    "unitId": "datos",
+    "title": "Variables discretas y continuas: elegir la tabla",
+    "prerequisites": [
+      "tablas-frecuencia"
+    ]
+  },
+  {
     "id": "media-mediana-moda",
     "unitId": "datos",
     "title": "Media, mediana y moda",
@@ -617,7 +625,8 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     "title": "Datos agrupados e intervalos",
     "prerequisites": [
       "tablas-frecuencia",
-      "media-mediana-moda"
+      "media-mediana-moda",
+      "variables-discretas-continuas"
     ]
   },
   {

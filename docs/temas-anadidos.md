@@ -51,6 +51,16 @@ Dos clases más para 2.° de secundaria (Forma y localización), con la misma pl
 - `area-esfera`: A = 4πr² como cuatro círculos máximos, equivalencia con el área lateral del cilindro que la envuelve, media esfera (2πr²) y radio a partir de la superficie. El volumen de la esfera sigue en `volumen-conos-esferas` (5.°).
 - Estas dos clases también cuentan para el grado CNEB 2.° de Cantidad y de Forma.
 
+## Cuarta ampliación: variables discretas y continuas
+
+| Clase | Unidad | Bases | CNEB | Modelo |
+| --- | --- | --- | --- | --- |
+| `variables-discretas-continuas` | Datos | tablas-frecuencia | Datos, 2.° | `variable-type` (nuevo) |
+
+- Distingue variable cualitativa, discreta (se cuenta) y continua (se mide), con la prueba «entre dos valores siempre cabe otro».
+- Enseña qué tabla corresponde a cada una: una fila por valor para la discreta (media = Σ xᵢ·fᵢ ÷ n, no entre el número de filas) e intervalos para la continua (marca de clase y amplitud = rango ÷ cantidad de intervalos).
+- `datos-agrupados-intervalos` la exige ahora como base. Los bancos de `tablas-frecuencia` y `datos-agrupados-intervalos` no cambian.
+
 ## Cambios en clases existentes
 
 - `mcd-mcm` exige `numeros-primos`: su tabla pide primos que antes no se explicaban. Su definición de «número primo» se unifica con la de la clase nueva.

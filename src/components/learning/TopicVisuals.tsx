@@ -861,3 +861,44 @@ export function SphereVisual({ id }: { id: string }) {
     </>
   );
 }
+
+const VARIABLES = [
+  { key: "hermanos", name: "Número de hermanos", kind: "discreta", example: "2 hermanos; no existe 2,5", table: "una fila por valor (0, 1, 2, 3…)" },
+  { key: "goles", name: "Goles por partido", kind: "discreta", example: "3 goles; no existe 2,4 goles", table: "una fila por valor (0, 1, 2, 3…)" },
+  { key: "estatura", name: "Estatura", kind: "continua", example: "1,63 m, 1,634 m, 1,6341 m…", table: "intervalos, como [1,50 − 1,55>" },
+  { key: "tiempo", name: "Tiempo en una carrera", kind: "continua", example: "12,4 s, 12,43 s, 12,431 s…", table: "intervalos, como [12 − 14>" },
+  { key: "color", name: "Color favorito", kind: "cualitativa", example: "azul, verde, rojo…", table: "una fila por categoría" },
+  { key: "peso", name: "Peso de una mochila", kind: "continua", example: "4,2 kg, 4,25 kg, 4,253 kg…", table: "intervalos, como [4 − 5>" },
+] as const;
+
+/** Clasificar una variable como cualitativa, discreta o continua y la tabla que le corresponde. */
+export function VariableTypeVisual({ id }: { id: string }) {
+  const [key, setKey] = useState("hermanos");
+  const [n, setN] = useState(30);
+  const chosen = VARIABLES.find((x) => x.key === key) ?? VARIABLES[0];
+  const numeric = chosen.kind !== "cualitativa";
+  return (
+    <>
+      <Toggle label="Variable" value={key} onChange={setKey} options={VARIABLES.map((x) => [x.key, x.name] as [string, string])} />
+      <Slider id={`${id}-n`} label="Estudiantes encuestados" value={n} min={10} max={100} step={5} onChange={setN} />
+      <dl className="grid gap-2 rounded-lg bg-slate-950 p-3 text-sm sm:grid-cols-2" aria-live="polite">
+        <div><dt className="text-slate-400">Tipo</dt><dd className="font-bold">{numeric ? `Cuantitativa ${chosen.kind}` : "Cualitativa"}</dd></div>
+        <div><dt className="text-slate-400">¿Se cuenta o se mide?</dt><dd className="font-bold">{chosen.kind === "discreta" ? "Se cuenta" : chosen.kind === "continua" ? "Se mide" : "Se describe"}</dd></div>
+        <div><dt className="text-slate-400">Valores posibles</dt><dd className="font-bold">{chosen.example}</dd></div>
+        <div><dt className="text-slate-400">Tabla que conviene</dt><dd className="font-bold">{chosen.table}</dd></div>
+      </dl>
+      <p className="text-sm font-semibold tabular-nums">
+        {chosen.kind === "continua"
+          ? `Con ${n} datos medidos, casi todos distintos, una fila por valor daría unas ${n} filas con frecuencia 1. En intervalos bastan unos ${Math.round(Math.sqrt(n))}.`
+          : chosen.kind === "discreta"
+            ? `Con ${n} datos, los valores posibles son pocos (0, 1, 2, 3…): una fila por valor resume bien los ${n} datos.`
+            : `Con ${n} datos, hay una fila por cada categoría, sin importar cuántos datos sean.`}
+      </p>
+      <Challenge goals={[
+        { text: "Elige una variable continua.", met: chosen.kind === "continua", hint: "Busca una que se mida y admita decimales con sentido." },
+        { text: "Elige una variable cualitativa.", met: chosen.kind === "cualitativa", hint: "Es la que no tiene números." },
+        { text: "Elige una variable discreta distinta de «Número de hermanos».", met: chosen.kind === "discreta" && chosen.key !== "hermanos", hint: "Mira cuáles se cuentan." },
+      ]} />
+    </>
+  );
+}

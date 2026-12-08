@@ -118,7 +118,8 @@ export type Visual =
   | "shaded"
   | "circumference"
   | "successive"
-  | "sphere";
+  | "sphere"
+  | "variable-type";
 export type UnitId =
   | "numeros"
   | "fracciones"

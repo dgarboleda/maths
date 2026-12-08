@@ -96,6 +96,7 @@ describe("Modelos visuales de las clases", () => {
       circunferencias: "circumference",
       "porcentajes-sucesivos": "successive",
       "area-esfera": "sphere",
+      "variables-discretas-continuas": "variable-type",
       factorizacion: "trinomial",
       "fracciones-algebraicas": "trinomial",
     };
