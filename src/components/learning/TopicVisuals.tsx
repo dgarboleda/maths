@@ -667,3 +667,238 @@ export function GroupedDataVisual({ id }: { id: string }) {
     </div>
   );
 }
+
+/** Región sombreada: área de la figura completa menos (o más) la parte coloreada. */
+export function ShadedVisual({ id }: { id: string }) {
+  const [shape, setShape] = useState("marco");
+  const [w, setW] = useState(8);
+  const [h, setH] = useState(8);
+  const [t, setT] = useState(1);
+  const [side, setSide] = useState(6);
+  const [base, setBase] = useState(6);
+  const [alto, setAlto] = useState(4);
+  const u = 12;
+  let whole = 0;
+  let part = 0;
+  let shaded = 0;
+  let text: string;
+  if (shape === "marco") {
+    whole = w * h;
+    part = (w - 2 * t) * (h - 2 * t);
+    shaded = whole - part;
+    text = `Marco = rectángulo − hueco = ${w} × ${h} − ${w - 2 * t} × ${h - 2 * t} = ${whole} − ${part} = ${shaded} cm²`;
+  } else if (shape === "circulo") {
+    whole = side * side;
+    part = r2(PI * (side / 2) ** 2);
+    shaded = r2(whole - part);
+    text = `Esquinas = cuadrado − círculo ≈ ${side} × ${side} − 3,14 × ${num(side / 2)}² = ${whole} − ${num(part)} = ${num(shaded)} cm²`;
+  } else {
+    whole = base * alto;
+    part = r2((PI * (base / 2) ** 2) / 2);
+    shaded = r2(whole + part);
+    text = `Ventana = rectángulo + semicírculo ≈ ${base} × ${alto} + 3,14 × ${num(base / 2)}² ÷ 2 = ${whole} + ${num(part)} = ${num(shaded)} cm²`;
+  }
+  const label =
+    shape === "marco"
+      ? `Rectángulo de ${w} por ${h} con un hueco de ${w - 2 * t} por ${h - 2 * t}; el marco mide ${shaded} centímetros cuadrados.`
+      : shape === "circulo"
+        ? `Cuadrado de lado ${side} con un círculo inscrito de radio ${num(side / 2)}; las esquinas sombreadas miden ${num(shaded)} centímetros cuadrados.`
+        : `Rectángulo de ${base} por ${alto} con un semicírculo de radio ${num(base / 2)} encima; el conjunto mide ${num(shaded)} centímetros cuadrados.`;
+  return (
+    <>
+      <Toggle label="Figura" value={shape} onChange={setShape}
+        options={[["marco", "Marco"], ["circulo", "Cuadrado con círculo"], ["ventana", "Ventana con semicírculo"]]} />
+      {shape === "marco" && (
+        <>
+          <Slider id={`${id}-w`} label="Ancho (cm)" value={w} min={8} max={14} onChange={setW} />
+          <Slider id={`${id}-h`} label="Alto (cm)" value={h} min={8} max={14} onChange={setH} />
+          <Slider id={`${id}-t`} label="Grosor del marco (cm)" value={t} min={1} max={3} onChange={setT} />
+        </>
+      )}
+      {shape === "circulo" && <Slider id={`${id}-s`} label="Lado del cuadrado (cm)" value={side} min={2} max={12} onChange={setSide} />}
+      {shape === "ventana" && (
+        <>
+          <Slider id={`${id}-b`} label="Base (cm)" value={base} min={2} max={12} onChange={setBase} />
+          <Slider id={`${id}-a`} label="Altura del rectángulo (cm)" value={alto} min={1} max={10} onChange={setAlto} />
+        </>
+      )}
+      <svg role="img" viewBox="0 0 220 190" className="mx-auto w-full max-w-sm rounded-lg bg-slate-950" aria-label={label}>
+        {shape === "marco" && (
+          <path fillRule="evenodd" className="fill-amber-500/60 stroke-amber-100"
+            d={`M 10 10 h ${w * u} v ${h * u} h ${-w * u} Z M ${10 + t * u} ${10 + t * u} h ${(w - 2 * t) * u} v ${(h - 2 * t) * u} h ${-(w - 2 * t) * u} Z`} />
+        )}
+        {shape === "circulo" && (
+          <path fillRule="evenodd" className="fill-amber-500/60 stroke-amber-100"
+            d={`M 10 10 h ${side * u} v ${side * u} h ${-side * u} Z M ${10 + side * u} ${10 + (side * u) / 2} a ${(side * u) / 2} ${(side * u) / 2} 0 1 0 ${-side * u} 0 a ${(side * u) / 2} ${(side * u) / 2} 0 1 0 ${side * u} 0 Z`} />
+        )}
+        {shape === "ventana" && (
+          <path className="fill-amber-500/60 stroke-amber-100"
+            d={`M 10 ${10 + (base * u) / 2 + alto * u} v ${-alto * u} a ${(base * u) / 2} ${(base * u) / 2} 0 0 1 ${base * u} 0 v ${alto * u} Z`} />
+        )}
+      </svg>
+      <p className="text-sm font-semibold tabular-nums"><MathText text={text} /></p>
+      <Challenge goals={[
+        { text: "Haz un marco cuya área sombreada sea 32 cm².", met: shape === "marco" && shaded === 32, hint: "Con grosor 1, prueba ancho 10 y alto 8: 80 − 48." },
+        { text: "Haz que las esquinas del cuadrado con círculo midan 3,44 cm².", met: shape === "circulo" && shaded === 3.44, hint: "Prueba con un cuadrado de lado 4." },
+        { text: "Haz una ventana cuyo semicírculo tenga menos área que su rectángulo.", met: shape === "ventana" && part < whole, hint: "Aumenta la altura del rectángulo o reduce la base." },
+      ]} />
+    </>
+  );
+}
+
+/** Ángulo central, ángulo inscrito y longitud de un arco. */
+export function CircumferenceVisual({ id }: { id: string }) {
+  const [arc, setArc] = useState(100);
+  const [r, setR] = useState(5);
+  const R = 70;
+  const [cx, cy] = [110, 95];
+  const at = (deg: number): [number, number] => [cx + R * Math.cos((deg * Math.PI) / 180), cy - R * Math.sin((deg * Math.PI) / 180)];
+  const a = at(90 - arc / 2);
+  const b = at(90 + arc / 2);
+  const p = at(270);
+  const length = r2((arc / 360) * 2 * PI * r);
+  const large = arc > 180 ? 1 : 0;
+  return (
+    <>
+      <Slider id={`${id}-arc`} label="Arco AB (°)" value={arc} min={20} max={340} step={10} onChange={setArc} />
+      <Slider id={`${id}-r`} label="Radio (cm)" value={r} min={1} max={10} onChange={setR} />
+      <svg role="img" viewBox="0 0 220 190" className="mx-auto w-full max-w-sm rounded-lg bg-slate-950"
+        aria-label={`Circunferencia con un arco AB de ${arc}°. El ángulo central AOB mide ${arc}° y el ángulo inscrito APB, que abarca el mismo arco, mide ${num(arc / 2)}°.`}>
+        <circle cx={cx} cy={cy} r={R} className="fill-cyan-900/20 stroke-cyan-300" />
+        <path d={`M ${a[0]} ${a[1]} A ${R} ${R} 0 ${large} 0 ${b[0]} ${b[1]}`} className="fill-none stroke-amber-300" strokeWidth={4} />
+        <line x1={cx} y1={cy} x2={a[0]} y2={a[1]} className="stroke-rose-300" />
+        <line x1={cx} y1={cy} x2={b[0]} y2={b[1]} className="stroke-rose-300" />
+        <line x1={p[0]} y1={p[1]} x2={a[0]} y2={a[1]} className="stroke-emerald-300" />
+        <line x1={p[0]} y1={p[1]} x2={b[0]} y2={b[1]} className="stroke-emerald-300" />
+        {[["O", cx, cy + 14], ["A", a[0] + 10, a[1]], ["B", b[0] - 10, b[1]], ["P", p[0], p[1] + 14]].map(([n, x, y]) => (
+          <text key={String(n)} x={Number(x)} y={Number(y)} textAnchor="middle" className="fill-slate-200 text-[11px]">{n}</text>
+        ))}
+      </svg>
+      <p className="text-sm font-semibold tabular-nums">
+        Ángulo central AOB = arco = <strong>{arc}°</strong> · Ángulo inscrito APB = {arc} ÷ 2 = <strong>{num(arc / 2)}°</strong>
+        <br />
+        <MathText text={`Longitud del arco ≈ ${arc} ÷ 360 × 2 × 3,14 × ${r} = ${num(length)} cm`} />
+      </p>
+      <Challenge goals={[
+        { text: "Haz que el ángulo inscrito mida 40°.", met: arc === 80, hint: "El inscrito es la mitad del arco: ¿qué arco da 40°?" },
+        { text: "Pon el arco en 180° (AB es un diámetro): el ángulo inscrito mide 90°.", met: arc === 180, hint: "Un arco de media vuelta." },
+        { text: "Consigue un arco de 15,7 cm de longitud.", met: length === 15.7, hint: "Prueba un cuarto de vuelta con radio 10, o media vuelta con radio 5." },
+      ]} />
+    </>
+  );
+}
+
+/** Dos cambios porcentuales seguidos sobre un precio de 100. */
+export function SuccessiveVisual({ id }: { id: string }) {
+  const [a, setA] = useState(10);
+  const [b, setB] = useState(10);
+  const after1 = (100 * (100 + a)) / 100;
+  const after2 = ((100 + a) * (100 + b)) / 100;
+  const total = after2 - 100;
+  const bars = [["Inicio", 100], ["Tras el 1.º", after1], ["Tras el 2.º", after2]] as const;
+  const top = Math.max(...bars.map(([, x]) => x), 100);
+  const verb = (x: number) => (x > 0 ? "aumento" : x < 0 ? "descuento" : "cambio");
+  return (
+    <>
+      <Slider id={`${id}-a`} label="Primer cambio (%)" value={a} min={-50} max={50} step={5} onChange={setA} />
+      <Slider id={`${id}-b`} label="Segundo cambio (%)" value={b} min={-50} max={50} step={5} onChange={setB} />
+      <svg role="img" viewBox="0 0 260 150" className="mx-auto w-full max-w-sm rounded-lg bg-slate-950"
+        aria-label={`Un precio de 100 pasa a ${num(after1)} tras el primer cambio de ${a}% y a ${num(after2)} tras el segundo de ${b}%.`}>
+        {bars.map(([name, value], i) => {
+          const h = (value / top) * 90;
+          return (
+            <g key={name}>
+              <rect x={25 + i * 80} y={110 - h} width={50} height={h} className={i === 0 ? "fill-slate-500" : "fill-cyan-600"} />
+              <text x={50 + i * 80} y={104 - h} textAnchor="middle" className="fill-slate-100 text-[11px] font-bold">{num(value)}</text>
+              <text x={50 + i * 80} y={128} textAnchor="middle" className="fill-slate-300 text-[10px]">{name}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <p className="text-sm font-semibold tabular-nums">
+        <MathText text={`100 × ${num((100 + a) / 100)} × ${num((100 + b) / 100)} = ${num(after2)}`} /><br />
+        Cambio total: <strong>{num(total)}%</strong> ({verb(total)} único equivalente de {num(Math.abs(total))}%)
+        {a + b !== total && <> · No es {num(a + b)}%: los porcentajes no se suman.</>}
+      </p>
+      <Challenge goals={[
+        { text: "Sube 20% y baja 20%: el precio final debe ser 96.", met: a === 20 && b === -20, hint: "El segundo 20% se calcula sobre 120." },
+        { text: "Consigue dos descuentos seguidos que equivalgan a un descuento único de 40%.", met: a < 0 && b < 0 && total === -40, hint: "Prueba 20% y 25%: 0,8 × 0,75." },
+        { text: "Encuentra un aumento y un descuento (ninguno en 0) que dejen el precio otra vez en 100.", met: a !== 0 && b !== 0 && after2 === 100, hint: "El descuento debe ser menor que el aumento: prueba +25% y luego una baja de 20%." },
+      ]} />
+    </>
+  );
+}
+
+/** Superficie de la esfera frente al círculo máximo y al cilindro que la envuelve. */
+export function SphereVisual({ id }: { id: string }) {
+  const [r, setR] = useState(5);
+  const circle = r2(PI * r * r);
+  const sphere = r2(4 * PI * r * r);
+  const half = r2(2 * PI * r * r);
+  const lateral = r2(2 * PI * r * 2 * r);
+  const s = 9;
+  return (
+    <>
+      <Slider id={`${id}-r`} label="Radio de la esfera (cm)" value={r} min={1} max={10} onChange={setR} />
+      <svg role="img" viewBox="0 0 260 150" className="mx-auto w-full max-w-sm rounded-lg bg-slate-950"
+        aria-label={`Esfera de radio ${r} dentro de un cilindro de radio ${r} y altura ${2 * r}. Su superficie, ${num(sphere)} centímetros cuadrados, es cuatro veces el área del círculo máximo, ${num(circle)}.`}>
+        <rect x={130 - r * s} y={75 - r * s} width={2 * r * s} height={2 * r * s} className="fill-cyan-900/30 stroke-cyan-300" />
+        <circle cx={130} cy={75} r={r * s} className="fill-amber-500/50 stroke-amber-100" />
+        <line x1={130} y1={75} x2={130 + r * s} y2={75} className="stroke-rose-300" strokeWidth={2} />
+        <text x={130 + (r * s) / 2} y={69} textAnchor="middle" className="fill-slate-100 text-[11px] font-bold">r = {r}</text>
+      </svg>
+      <p className="text-sm font-semibold tabular-nums">
+        <MathText text={`Círculo máximo ≈ 3,14 × ${r}² = ${num(circle)} cm²`} /><br />
+        <MathText text={`Esfera ≈ 4 × 3,14 × ${r}² = ${num(sphere)} cm² (4 círculos máximos)`} /><br />
+        <MathText text={`Cilindro que la envuelve, área lateral ≈ 2 × 3,14 × ${r} × ${2 * r} = ${num(lateral)} cm²`} /><br />
+        Media esfera (parte curva) = <strong>{num(half)} cm²</strong>
+      </p>
+      <Challenge goals={[
+        { text: "Consigue una esfera cuya superficie sea 1017,36 cm².", met: sphere === 1017.36, hint: "Divide entre 4 × 3,14 y saca la raíz cuadrada." },
+        { text: "Haz que el cilindro que envuelve a la esfera tenga un área lateral de 12,56 cm².", met: lateral === 12.56, hint: "Es igual a la superficie de la esfera: prueba con el radio más pequeño." },
+        { text: "Haz que la superficie de la esfera quede entre 500 y 700 cm².", met: sphere > 500 && sphere < 700, hint: "Prueba radios entre 6 y 8." },
+      ]} />
+    </>
+  );
+}
+
+const VARIABLES = [
+  { key: "hermanos", name: "Número de hermanos", kind: "discreta", example: "2 hermanos; no existe 2,5", table: "una fila por valor (0, 1, 2, 3…)" },
+  { key: "goles", name: "Goles por partido", kind: "discreta", example: "3 goles; no existe 2,4 goles", table: "una fila por valor (0, 1, 2, 3…)" },
+  { key: "estatura", name: "Estatura", kind: "continua", example: "1,63 m, 1,634 m, 1,6341 m…", table: "intervalos, como [1,50 − 1,55>" },
+  { key: "tiempo", name: "Tiempo en una carrera", kind: "continua", example: "12,4 s, 12,43 s, 12,431 s…", table: "intervalos, como [12 − 14>" },
+  { key: "color", name: "Color favorito", kind: "cualitativa", example: "azul, verde, rojo…", table: "una fila por categoría" },
+  { key: "peso", name: "Peso de una mochila", kind: "continua", example: "4,2 kg, 4,25 kg, 4,253 kg…", table: "intervalos, como [4 − 5>" },
+] as const;
+
+/** Clasificar una variable como cualitativa, discreta o continua y la tabla que le corresponde. */
+export function VariableTypeVisual({ id }: { id: string }) {
+  const [key, setKey] = useState("hermanos");
+  const [n, setN] = useState(30);
+  const chosen = VARIABLES.find((x) => x.key === key) ?? VARIABLES[0];
+  const numeric = chosen.kind !== "cualitativa";
+  return (
+    <>
+      <Toggle label="Variable" value={key} onChange={setKey} options={VARIABLES.map((x) => [x.key, x.name] as [string, string])} />
+      <Slider id={`${id}-n`} label="Estudiantes encuestados" value={n} min={10} max={100} step={5} onChange={setN} />
+      <dl className="grid gap-2 rounded-lg bg-slate-950 p-3 text-sm sm:grid-cols-2" aria-live="polite">
+        <div><dt className="text-slate-400">Tipo</dt><dd className="font-bold">{numeric ? `Cuantitativa ${chosen.kind}` : "Cualitativa"}</dd></div>
+        <div><dt className="text-slate-400">¿Se cuenta o se mide?</dt><dd className="font-bold">{chosen.kind === "discreta" ? "Se cuenta" : chosen.kind === "continua" ? "Se mide" : "Se describe"}</dd></div>
+        <div><dt className="text-slate-400">Valores posibles</dt><dd className="font-bold">{chosen.example}</dd></div>
+        <div><dt className="text-slate-400">Tabla que conviene</dt><dd className="font-bold">{chosen.table}</dd></div>
+      </dl>
+      <p className="text-sm font-semibold tabular-nums">
+        {chosen.kind === "continua"
+          ? `Con ${n} datos medidos, casi todos distintos, una fila por valor daría unas ${n} filas con frecuencia 1. En intervalos bastan unos ${Math.round(Math.sqrt(n))}.`
+          : chosen.kind === "discreta"
+            ? `Con ${n} datos, los valores posibles son pocos (0, 1, 2, 3…): una fila por valor resume bien los ${n} datos.`
+            : `Con ${n} datos, hay una fila por cada categoría, sin importar cuántos datos sean.`}
+      </p>
+      <Challenge goals={[
+        { text: "Elige una variable continua.", met: chosen.kind === "continua", hint: "Busca una que se mida y admita decimales con sentido." },
+        { text: "Elige una variable cualitativa.", met: chosen.kind === "cualitativa", hint: "Es la que no tiene números." },
+        { text: "Elige una variable discreta distinta de «Número de hermanos».", met: chosen.kind === "discreta" && chosen.key !== "hermanos", hint: "Mira cuáles se cuentan." },
+      ]} />
+    </>
+  );
+}

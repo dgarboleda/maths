@@ -6,6 +6,7 @@
  * incógnita aparece como «?». Las figuras geométricas no están a escala.
  * Se carga bajo demanda (ver `QuestionFigureSlot.tsx`).
  */
+import type { ReactNode } from "react";
 import type { BagColor, CrossingPosition, Figure } from "@/lib/learning/core";
 import { describeFigure } from "@/lib/learning/core";
 
@@ -335,6 +336,194 @@ function AnglesFigure({ figure }: { figure: Extract<Figure, { kind: "angles" }> 
           </text>
         );
       })}
+    </Frame>
+  );
+}
+
+/** Regiones sombreadas: el área pedida es la de la parte coloreada. */
+function ShadedFigure({ figure }: { figure: Extract<Figure, { kind: "shaded" }> }) {
+  const fill = "fill-amber-300/30 stroke-amber-300";
+  const outline = "fill-none stroke-cyan-300";
+  let body: ReactNode;
+  let labels: ReactNode = null;
+  const under = (label: string, x: number) => (
+    <text x={x} y={190} textAnchor="middle" className={labelClass(label)}>{label}</text>
+  );
+  const side = (label: string, x: number, y: number, anchor: "start" | "end" = "start") => (
+    <text x={x} y={y} textAnchor={anchor} className={labelClass(label)}>{label}</text>
+  );
+  switch (figure.shape) {
+    case "frame":
+      body = <path fillRule="evenodd" d="M 30 30 H 240 V 170 H 30 Z M 80 60 H 190 V 140 H 80 Z" className={fill} strokeWidth={2} />;
+      labels = (
+        <>
+          {figure.base && under(figure.base, 135)}
+          {figure.height && side(figure.height, 246, 104)}
+          {figure.hole && (
+            <>
+              <text x={135} y={135} textAnchor="middle" className={labelClass(figure.hole[0])}>{figure.hole[0]}</text>
+              <text x={86} y={104} className={labelClass(figure.hole[1])}>{figure.hole[1]}</text>
+            </>
+          )}
+        </>
+      );
+      break;
+    case "square-circle":
+      body = <path fillRule="evenodd" d="M 80 30 H 220 V 170 H 80 Z M 220 100 A 70 70 0 1 0 80 100 A 70 70 0 1 0 220 100 Z" className={fill} strokeWidth={2} />;
+      labels = (
+        <>
+          {figure.base && under(figure.base, 150)}
+          {figure.radius && (
+            <>
+              <line x1={150} y1={100} x2={220} y2={100} className="stroke-rose-300" strokeWidth={2} />
+              <circle cx={150} cy={100} r={3} className="fill-slate-100" />
+              <text x={185} y={92} textAnchor="middle" className={labelClass(figure.radius)}>{figure.radius}</text>
+            </>
+          )}
+        </>
+      );
+      break;
+    case "rect-semicircle":
+      body = (
+        <>
+          <path d="M 70 170 V 100 A 80 80 0 0 1 230 100 V 170 Z" className={fill} strokeWidth={2} />
+          <line x1={70} y1={100} x2={230} y2={100} className="stroke-slate-300" strokeDasharray="5 4" />
+        </>
+      );
+      labels = (
+        <>
+          {figure.base && under(figure.base, 150)}
+          {figure.height && side(figure.height, 236, 140)}
+          {figure.radius && (
+            <>
+              <line x1={150} y1={100} x2={230} y2={100} className="stroke-rose-300" strokeWidth={2} />
+              <circle cx={150} cy={100} r={3} className="fill-slate-100" />
+              <text x={190} y={92} textAnchor="middle" className={labelClass(figure.radius)}>{figure.radius}</text>
+            </>
+          )}
+        </>
+      );
+      break;
+    case "rect-triangle":
+      body = <path fillRule="evenodd" d="M 30 30 H 240 V 170 H 30 Z M 30 170 L 240 170 L 135 30 Z" className={fill} strokeWidth={2} />;
+      labels = (
+        <>
+          {figure.base && under(figure.base, 135)}
+          {figure.height && side(figure.height, 246, 104)}
+        </>
+      );
+      break;
+    case "square-quarter":
+      body = (
+        <>
+          <path d="M 80 30 H 220 V 170 A 140 140 0 0 0 80 30 Z" className={fill} strokeWidth={2} />
+          <path d="M 80 170 H 220 A 140 140 0 0 0 80 30 Z" className={outline} strokeWidth={2} />
+        </>
+      );
+      labels = (
+        <>
+          {figure.base && under(figure.base, 150)}
+          {figure.radius && side(figure.radius, 74, 104, "end")}
+        </>
+      );
+      break;
+  }
+  return (
+    <Frame figure={figure} viewBox="0 0 300 200">
+      <NotToScale />
+      {body}
+      {labels}
+    </Frame>
+  );
+}
+
+/** Circunferencia con ángulo central o inscrito, tangente o cuerda. */
+function CircumferenceFigure({ figure }: { figure: Extract<Figure, { kind: "circumference" }> }) {
+  const O: P = figure.show === "tangent" ? [95, 100] : [150, 100];
+  const R = figure.show === "tangent" ? 60 : 70;
+  const at = (deg: number, r = R): P => [O[0] + r * Math.cos((deg * Math.PI) / 180), O[1] - r * Math.sin((deg * Math.PI) / 180)];
+  const dot = (p: P, name: string, dx: number, dy: number) => (
+    <g key={name}>
+      <circle cx={p[0]} cy={p[1]} r={3} className="fill-slate-100" />
+      <text x={p[0] + dx} y={p[1] + dy} textAnchor="middle" className="fill-slate-300 text-[11px]">{name}</text>
+    </g>
+  );
+  let extra: ReactNode = null;
+  if (figure.show === "central" || figure.show === "inscribed") {
+    const [a, b] = [at(10), at(150)];
+    const arcPath = `M ${a[0]} ${a[1]} A ${R} ${R} 0 0 0 ${b[0]} ${b[1]}`;
+    if (figure.show === "central") {
+      const bis = at(80, 30);
+      extra = (
+        <>
+          <line x1={O[0]} y1={O[1]} x2={a[0]} y2={a[1]} className="stroke-slate-200" strokeWidth={2} />
+          <line x1={O[0]} y1={O[1]} x2={b[0]} y2={b[1]} className="stroke-slate-200" strokeWidth={2} />
+          <path d={arcPath} className="fill-none stroke-amber-300" strokeWidth={4} />
+          {dot(O, "O", 0, 16)}{dot(a, "A", 12, 4)}{dot(b, "B", -12, 4)}
+          {figure.angle && <text x={bis[0]} y={bis[1] + 4} textAnchor="middle" className={labelClass(figure.angle)}>{figure.angle}</text>}
+          {figure.arc && <text x={O[0]} y={O[1] - R - 8} textAnchor="middle" className={labelClass(figure.arc)}>{figure.arc}</text>}
+        </>
+      );
+    } else {
+      const p = at(250);
+      const inward = (q: P): P => {
+        const dx = (O[0] - q[0]) * 0.34, dy = (O[1] - q[1]) * 0.34;
+        return [q[0] + dx, q[1] + dy];
+      };
+      const lab = inward(p);
+      extra = (
+        <>
+          <line x1={p[0]} y1={p[1]} x2={a[0]} y2={a[1]} className="stroke-slate-200" strokeWidth={2} />
+          <line x1={p[0]} y1={p[1]} x2={b[0]} y2={b[1]} className="stroke-slate-200" strokeWidth={2} />
+          <path d={arcPath} className="fill-none stroke-amber-300" strokeWidth={4} />
+          {dot(p, "P", 0, 16)}{dot(a, "A", 12, 4)}{dot(b, "B", -12, 4)}
+          {dot(O, "O", 10, 14)}
+          {figure.angle && <text x={lab[0]} y={lab[1] - 6} textAnchor="middle" className={labelClass(figure.angle)}>{figure.angle}</text>}
+          {figure.arc && <text x={O[0]} y={O[1] - R - 8} textAnchor="middle" className={labelClass(figure.arc)}>{figure.arc}</text>}
+        </>
+      );
+    }
+  } else if (figure.show === "tangent") {
+    const d = 140;
+    const theta = (Math.acos(R / d) * 180) / Math.PI;
+    const T = at(theta);
+    const Pt: P = [O[0] + d, O[1]];
+    const u: P = [(T[0] - O[0]) / R, (T[1] - O[1]) / R];
+    const len = Math.hypot(Pt[0] - T[0], Pt[1] - T[1]);
+    const w: P = [(Pt[0] - T[0]) / len, (Pt[1] - T[1]) / len];
+    const mark = pts([[T[0] - u[0] * 10, T[1] - u[1] * 10], [T[0] - u[0] * 10 + w[0] * 10, T[1] - u[1] * 10 + w[1] * 10], [T[0] + w[0] * 10, T[1] + w[1] * 10]]);
+    extra = (
+      <>
+        <line x1={O[0]} y1={O[1]} x2={T[0]} y2={T[1]} className="stroke-rose-300" strokeWidth={2} />
+        <line x1={T[0]} y1={T[1]} x2={Pt[0]} y2={Pt[1]} className="stroke-amber-300" strokeWidth={2} />
+        <line x1={O[0]} y1={O[1]} x2={Pt[0]} y2={Pt[1]} className="stroke-slate-300" strokeDasharray="5 4" />
+        <polyline points={mark} className="fill-none stroke-slate-200" />
+        {dot(O, "O", -4, 16)}{dot(T, "T", -6, -8)}{dot(Pt, "P", 6, 16)}
+        {figure.radius && <text x={(O[0] + T[0]) / 2 - 12} y={(O[1] + T[1]) / 2 - 2} textAnchor="end" className={labelClass(figure.radius)}>{figure.radius}</text>}
+        {figure.tangent && <text x={(T[0] + Pt[0]) / 2 + 6} y={(T[1] + Pt[1]) / 2 - 10} textAnchor="middle" className={labelClass(figure.tangent)}>{figure.tangent}</text>}
+        {figure.distance && <text x={O[0] + R + (d - R) / 2} y={O[1] + 20} textAnchor="middle" className={labelClass(figure.distance)}>{figure.distance}</text>}
+      </>
+    );
+  } else {
+    const A: P = [O[0] - 57.4, O[1] + 40], B: P = [O[0] + 57.4, O[1] + 40], M: P = [O[0], O[1] + 40];
+    extra = (
+      <>
+        <line x1={A[0]} y1={A[1]} x2={B[0]} y2={B[1]} className="stroke-amber-300" strokeWidth={3} />
+        <line x1={O[0]} y1={O[1]} x2={M[0]} y2={M[1]} className="stroke-slate-300" strokeDasharray="5 4" />
+        <line x1={O[0]} y1={O[1]} x2={A[0]} y2={A[1]} className="stroke-rose-300" strokeWidth={2} />
+        <polyline points={pts([[M[0] + 9, M[1]], [M[0] + 9, M[1] - 9], [M[0], M[1] - 9]])} className="fill-none stroke-slate-200" />
+        {dot(O, "O", 0, -8)}{dot(A, "A", -12, 4)}{dot(B, "B", 12, 4)}
+        {figure.radius && <text x={O[0] - 22} y={O[1] + 6} textAnchor="end" className={labelClass(figure.radius)}>{figure.radius}</text>}
+        {figure.distance && <text x={O[0] + 6} y={O[1] + 24} className={labelClass(figure.distance)}>{figure.distance}</text>}
+        {figure.chord && <text x={O[0]} y={O[1] + 40 + 18} textAnchor="middle" className={labelClass(figure.chord)}>{figure.chord}</text>}
+      </>
+    );
+  }
+  return (
+    <Frame figure={figure} viewBox="0 0 300 200">
+      <NotToScale />
+      <circle cx={O[0]} cy={O[1]} r={R} className="fill-cyan-300/10 stroke-cyan-300" strokeWidth={2} />
+      {extra}
     </Frame>
   );
 }
@@ -932,6 +1121,10 @@ export function QuestionFigure({ figure }: { figure: Figure }) {
       return <AnglesFigure figure={figure} />;
     case "circle":
       return <CircleFigure figure={figure} />;
+    case "shaded":
+      return <ShadedFigure figure={figure} />;
+    case "circumference":
+      return <CircumferenceFigure figure={figure} />;
     case "solid":
       return <SolidFigure figure={figure} />;
     case "plane":

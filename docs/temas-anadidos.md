@@ -25,6 +25,42 @@ El programa tenía MCD y MCM, pero no enseñaba qué es un número primo, y le f
 
 Un modelo existente se reutiliza solo si sus retos corresponden al tema (por ejemplo, «construye un triángulo isósceles» en `angles`). Para seis temas no había ninguno adecuado, así que se crearon en `src/components/learning/TopicVisuals.tsx`. Ese archivo se carga solo en las clases que lo usan.
 
+## Segunda ampliación: áreas sombreadas y circunferencias
+
+Dos clases más para 2.° de secundaria (Forma y localización), con la misma plantilla y pruebas:
+
+| Clase | Unidad | Bases | CNEB | Modelo |
+| --- | --- | --- | --- | --- |
+| `areas-sombreadas` | Geometría | areas-poligonos, circulo | Forma, 2.° | `shaded` (nuevo) |
+| `circunferencias` | Geometría | circulo, angulos, pitagoras | Forma, 2.° | `circumference` (nuevo) |
+
+- `areas-sombreadas`: restar el hueco (marcos, esquinas de un cuadrado con círculo inscrito, triángulo dentro de un rectángulo), sumar partes (ventana con semicírculo) y despejar una medida. π ≈ 3,14.
+- `circunferencias`: elementos, ángulo central, ángulo inscrito y arco, ángulo en una semicircunferencia, longitud de arco, tangente (Pitágoras) y cuerda (Pitágoras con la mitad).
+- Figuras nuevas en `figures.ts`: `shaded` y `circumference`, dibujadas en `QuestionFigure.tsx`. Modelos nuevos en `TopicVisuals.tsx`.
+- El grado CNEB 2.° de Forma exige ahora también estas dos clases. Los bancos existentes no cambian.
+- La revisión docente independiente sigue pendiente (`pending-teacher-review`).
+
+## Tercera ampliación: porcentajes sucesivos y superficie de la esfera
+
+| Clase | Unidad | Bases | CNEB | Modelo |
+| --- | --- | --- | --- | --- |
+| `porcentajes-sucesivos` | Proporcionalidad | porcentajes-aplicados | Cantidad, 2.° | `successive` (nuevo) |
+| `area-esfera` | Geometría | area-superficie, circulo | Forma, 2.° | `sphere` (nuevo) |
+
+- `porcentajes-sucesivos`: cada cambio es un factor (1 ± p/100), los factores se multiplican, descuento o aumento único equivalente (dos descuentos de 10% dan 19%, no 20%) y problema inverso (precio inicial = final ÷ factor total). `porcentajes-aplicados` no cambia.
+- `area-esfera`: A = 4πr² como cuatro círculos máximos, equivalencia con el área lateral del cilindro que la envuelve, media esfera (2πr²) y radio a partir de la superficie. El volumen de la esfera sigue en `volumen-conos-esferas` (5.°).
+- Estas dos clases también cuentan para el grado CNEB 2.° de Cantidad y de Forma.
+
+## Cuarta ampliación: variables discretas y continuas
+
+| Clase | Unidad | Bases | CNEB | Modelo |
+| --- | --- | --- | --- | --- |
+| `variables-discretas-continuas` | Datos | tablas-frecuencia | Datos, 2.° | `variable-type` (nuevo) |
+
+- Distingue variable cualitativa, discreta (se cuenta) y continua (se mide), con la prueba «entre dos valores siempre cabe otro».
+- Enseña qué tabla corresponde a cada una: una fila por valor para la discreta (media = Σ xᵢ·fᵢ ÷ n, no entre el número de filas) e intervalos para la continua (marca de clase y amplitud = rango ÷ cantidad de intervalos).
+- `datos-agrupados-intervalos` la exige ahora como base. Los bancos de `tablas-frecuencia` y `datos-agrupados-intervalos` no cambian.
+
 ## Cambios en clases existentes
 
 - `mcd-mcm` exige `numeros-primos`: su tabla pide primos que antes no se explicaban. Su definición de «número primo» se unifica con la de la clase nueva.

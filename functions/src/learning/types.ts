@@ -114,7 +114,12 @@ export type Visual =
   | "grouped-data"
   | "net"
   | "metric"
-  | "trinomial";
+  | "trinomial"
+  | "shaded"
+  | "circumference"
+  | "successive"
+  | "sphere"
+  | "variable-type";
 export type UnitId =
   | "numeros"
   | "fracciones"

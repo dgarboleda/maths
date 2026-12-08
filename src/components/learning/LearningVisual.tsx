@@ -82,6 +82,13 @@ const GroupedDataVisual = topicVisual("GroupedDataVisual");
 const NetVisual = topicVisual("NetVisual");
 const MetricVisual = topicVisual("MetricVisual");
 const TrinomialVisual = topicVisual("TrinomialVisual");
+const ShadedVisual = topicVisual("ShadedVisual");
+const CircumferenceVisual = topicVisual("CircumferenceVisual");
+const SuccessiveVisual = topicVisual("SuccessiveVisual");
+const SphereVisual = topicVisual("SphereVisual");
+const VariableTypeVisual = dynamic<{ id: string }>(() => import("./TopicVisuals").then((module) => module.VariableTypeVisual), {
+  loading: () => <p role="status">Preparando el modelo…</p>,
+});
 
 // Productos notables y distributiva: modelos de área propios de álgebra.
 const algebraVisual = (name: "BinomialSquareVisual" | "DistributiveVisual" | "ExpressionVisual") =>
@@ -346,6 +353,11 @@ const OWN_VISUALS: Partial<Record<Visual, React.ComponentType<{ id: string }>>> 
   net: NetVisual,
   metric: MetricVisual,
   trinomial: TrinomialVisual,
+  shaded: ShadedVisual,
+  circumference: CircumferenceVisual,
+  successive: SuccessiveVisual,
+  sphere: SphereVisual,
+  "variable-type": VariableTypeVisual,
   balance: ({ id }) => <BalanceVisual id={id} initial="balance" />,
   equation: ({ id }) => <BalanceVisual id={id} initial="equation" />,
 };

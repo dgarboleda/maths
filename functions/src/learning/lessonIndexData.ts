@@ -247,6 +247,14 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     ]
   },
   {
+    "id": "porcentajes-sucesivos",
+    "unitId": "proporcionalidad",
+    "title": "Aumentos y descuentos sucesivos",
+    "prerequisites": [
+      "porcentajes-aplicados"
+    ]
+  },
+  {
     "id": "interes-compuesto",
     "unitId": "proporcionalidad",
     "title": "Interés simple y compuesto",
@@ -483,6 +491,16 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     ]
   },
   {
+    "id": "circunferencias",
+    "unitId": "geometria",
+    "title": "Circunferencia: arcos, ángulos, tangente y cuerda",
+    "prerequisites": [
+      "circulo",
+      "angulos",
+      "pitagoras"
+    ]
+  },
+  {
     "id": "areas-poligonos",
     "unitId": "geometria",
     "title": "Área de paralelogramos, trapecios y polígonos regulares",
@@ -496,6 +514,24 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     "title": "Área lateral y total de prismas y cilindros",
     "prerequisites": [
       "volumen"
+    ]
+  },
+  {
+    "id": "areas-sombreadas",
+    "unitId": "geometria",
+    "title": "Áreas sombreadas: restar y sumar regiones",
+    "prerequisites": [
+      "areas-poligonos",
+      "circulo"
+    ]
+  },
+  {
+    "id": "area-esfera",
+    "unitId": "geometria",
+    "title": "Área de la superficie de la esfera",
+    "prerequisites": [
+      "area-superficie",
+      "circulo"
     ]
   },
   {
@@ -568,6 +604,14 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     ]
   },
   {
+    "id": "variables-discretas-continuas",
+    "unitId": "datos",
+    "title": "Variables discretas y continuas: elegir la tabla",
+    "prerequisites": [
+      "tablas-frecuencia"
+    ]
+  },
+  {
     "id": "media-mediana-moda",
     "unitId": "datos",
     "title": "Media, mediana y moda",
@@ -581,7 +625,8 @@ export const LESSON_INDEX: readonly LessonSummary[] = [
     "title": "Datos agrupados e intervalos",
     "prerequisites": [
       "tablas-frecuencia",
-      "media-mediana-moda"
+      "media-mediana-moda",
+      "variables-discretas-continuas"
     ]
   },
   {

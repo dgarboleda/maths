@@ -81,6 +81,35 @@ export type Figure =
       /** Radio de un círculo interior (corona circular). */
       inner?: FigureLabel;
     }
+  /** Región sombreada: figura compuesta de la que se resta o suma una parte.
+   *  `frame`: rectángulo `base × height` con un hueco `hole`; `square-circle`:
+   *  cuadrado de lado `base` con círculo inscrito (se sombrean las esquinas);
+   *  `rect-semicircle`: rectángulo con un semicírculo sobre su base;
+   *  `rect-triangle`: rectángulo con un triángulo del mismo ancho y alto
+   *  (se sombrea lo que no es triángulo); `square-quarter`: cuadrado de lado
+   *  `base` con un cuarto de círculo de radio igual al lado. */
+  | {
+      kind: "shaded";
+      shape: "frame" | "square-circle" | "rect-semicircle" | "rect-triangle" | "square-quarter";
+      base?: FigureLabel;
+      height?: FigureLabel;
+      hole?: [FigureLabel, FigureLabel];
+      radius?: FigureLabel;
+    }
+  /** Circunferencia con centro O. `central`: ángulo central y su arco;
+   *  `inscribed`: ángulo inscrito y el arco que abarca; `tangent`: tangente
+   *  desde un punto exterior P (radio, distancia OP y tangente PT);
+   *  `chord`: cuerda con la distancia del centro a ella. */
+  | {
+      kind: "circumference";
+      show: "central" | "inscribed" | "tangent" | "chord";
+      angle?: FigureLabel;
+      arc?: FigureLabel;
+      radius?: FigureLabel;
+      distance?: FigureLabel;
+      tangent?: FigureLabel;
+      chord?: FigureLabel;
+    }
   | {
       kind: "solid";
       shape: "prism" | "cube" | "cylinder" | "cone" | "pyramid" | "sphere" | "triangular-prism";
@@ -232,6 +261,39 @@ export function describeFigure(figure: Figure): string {
       ];
       return `Círculo${parts.length ? `: ${list(parts)}` : ""}. No está a escala.`;
     }
+    case "shaded": {
+      const what = {
+        frame: "Rectángulo con un hueco rectangular: se sombrea el marco",
+        "square-circle": "Cuadrado con un círculo que toca sus cuatro lados: se sombrean las cuatro esquinas",
+        "rect-semicircle": "Rectángulo con un semicírculo sobre su lado superior: se sombrea todo el conjunto",
+        "rect-triangle": "Rectángulo con un triángulo que tiene su mismo ancho y su misma altura: se sombrea lo que queda fuera del triángulo",
+        "square-quarter": "Cuadrado con un cuarto de círculo centrado en una esquina: se sombrea lo que queda fuera del cuarto de círculo",
+      }[figure.shape];
+      const parts = [
+        ...(figure.base ? [`base ${said(figure.base)}`] : []),
+        ...(figure.height ? [`altura ${said(figure.height)}`] : []),
+        ...(figure.hole ? [`hueco de ${said(figure.hole[0])} por ${said(figure.hole[1])}`] : []),
+        ...(figure.radius ? [`radio ${said(figure.radius)}`] : []),
+      ];
+      return `${what}${parts.length ? `. Medidas: ${list(parts)}` : ""}. No está a escala.`;
+    }
+    case "circumference": {
+      const what = {
+        central: "Circunferencia con un ángulo central y el arco que abarca",
+        inscribed: "Circunferencia con un ángulo inscrito y el arco que abarca",
+        tangent: "Circunferencia con una tangente trazada desde un punto exterior; el radio al punto de tangencia forma un ángulo recto con la tangente",
+        chord: "Circunferencia con una cuerda y la distancia perpendicular del centro a la cuerda",
+      }[figure.show];
+      const parts = [
+        ...(figure.angle ? [`ángulo ${said(figure.angle)}`] : []),
+        ...(figure.arc ? [`arco ${said(figure.arc)}`] : []),
+        ...(figure.radius ? [`radio ${said(figure.radius)}`] : []),
+        ...(figure.distance ? [`distancia ${said(figure.distance)}`] : []),
+        ...(figure.tangent ? [`tangente ${said(figure.tangent)}`] : []),
+        ...(figure.chord ? [`cuerda ${said(figure.chord)}`] : []),
+      ];
+      return `${what}${parts.length ? `. Medidas: ${list(parts)}` : ""}. No está a escala.`;
+    }
     case "solid": {
       const parts = [
         ...(figure.length ? [`largo ${said(figure.length)}`] : []),
@@ -292,6 +354,10 @@ export function figureLabels(figure: Figure): string[] {
       return figure.parts.map((p) => p.label);
     case "circle":
       return [figure.radius, figure.diameter, figure.sector?.label, figure.inner].filter((l): l is string => !!l);
+    case "shaded":
+      return [figure.base, figure.height, ...(figure.hole ?? []), figure.radius].filter((l): l is string => !!l);
+    case "circumference":
+      return [figure.angle, figure.arc, figure.radius, figure.distance, figure.tangent, figure.chord].filter((l): l is string => !!l);
     case "solid":
       return [figure.length, figure.width, figure.height, figure.radius, figure.slant].filter((l): l is string => !!l);
     case "number-line":

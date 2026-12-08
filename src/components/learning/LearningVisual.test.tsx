@@ -92,6 +92,11 @@ describe("Modelos visuales de las clases", () => {
       "datos-agrupados-intervalos": "grouped-data",
       "area-superficie": "net",
       "sistema-metrico": "metric",
+      "areas-sombreadas": "shaded",
+      circunferencias: "circumference",
+      "porcentajes-sucesivos": "successive",
+      "area-esfera": "sphere",
+      "variables-discretas-continuas": "variable-type",
       factorizacion: "trinomial",
       "fracciones-algebraicas": "trinomial",
     };

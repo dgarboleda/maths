@@ -581,6 +581,61 @@ export const CHECK_CONCEPTS: Record<string, Question> = {
     1,
     "Dos rectas son paralelas exactamente cuando forman con una secante ángulos correspondientes iguales.",
   ),
+  "variables-discretas-continuas": c(
+    "q0",
+    "No existe una familia con 2,5 hijos, pero un estudiante sí puede estudiar 2,5 horas. ¿Qué lo explica?",
+    [
+      ["Que las horas son un número más grande", "El tamaño del número no decide el tipo de variable."],
+      "Que los hijos se cuentan (discreta) y las horas se miden (continua): entre 2 y 3 horas caben infinitos valores",
+      ["Que los decimales solo se usan con el tiempo", "Los decimales sirven para cualquier magnitud que se mida, como el peso o la estatura."],
+    ],
+    1,
+    "Una variable discreta toma valores separados porque se cuenta; una continua se mide y admite cualquier valor intermedio.",
+  ),
+  "porcentajes-sucesivos": c(
+    "q0",
+    "Un descuento de 10% y otro de 10% sobre el precio ya rebajado dan 19% de descuento total, no 20%. ¿Por qué?",
+    [
+      ["Porque el segundo descuento se aplica sobre el precio original", "Es al revés: se aplica sobre el precio ya rebajado."],
+      "Porque el segundo 10% se calcula sobre un precio menor, así que descuenta menos que el primero",
+      ["Porque 0,9 + 0,9 es menor que 2", "Los factores no se suman: se multiplican, y 0,9 × 0,9 = 0,81."],
+    ],
+    1,
+    "El primer descuento quita 10 de 100 y el segundo quita 10% de 90, es decir, 9: en total 19.",
+  ),
+  "area-esfera": c(
+    "q0",
+    "La superficie de una esfera se mide en centímetros cuadrados, aunque la esfera sea un cuerpo. ¿Por qué?",
+    [
+      ["Porque la esfera es redonda y no tiene volumen", "La esfera sí tiene volumen; pero la superficie es otra magnitud."],
+      "Porque la superficie es la cubierta del cuerpo: un área, que se mide con unidades cuadradas",
+      ["Porque el radio siempre se mide en cm²", "El radio es una longitud y se mide en cm; es la superficie la que se mide en cm²."],
+    ],
+    1,
+    "Lo que se cubre con pintura o cuero es una superficie, es decir, un área; el volumen es lo que cabe dentro.",
+  ),
+  "areas-sombreadas": c(
+    "q0",
+    "Una región sombreada rodea un hueco que está dentro de un rectángulo. ¿Por qué su área es la del rectángulo menos la del hueco?",
+    [
+      ["Porque las áreas siempre se restan", "A veces se suman: cuando las partes están una al lado de otra y todas se sombrean."],
+      "Porque el hueco forma parte del rectángulo pero no del sombreado, así que su área hay que quitarla",
+      ["Porque el hueco tiene más lados que el rectángulo", "El número de lados no decide si se resta."],
+    ],
+    1,
+    "El hueco ya estaba contado dentro del rectángulo completo; al restarlo queda solo la parte sombreada.",
+  ),
+  "circunferencias": c(
+    "q0",
+    "¿Por qué todo ángulo inscrito que abarca un diámetro mide 90°?",
+    [
+      ["Porque un diámetro mide el doble del radio", "Esa relación es entre longitudes, no entre ángulos."],
+      "Porque abarca un arco de 180° y el ángulo inscrito mide la mitad de su arco",
+      ["Porque todos los ángulos de una circunferencia son rectos", "Solo lo son los que abarcan una media vuelta."],
+    ],
+    1,
+    "El diámetro divide la circunferencia en dos arcos de 180°; el inscrito mide la mitad: 180 ÷ 2 = 90°.",
+  ),
   "areas-poligonos": c(
     "q0",
     "Un rectángulo y un paralelogramo tienen la misma base y la misma altura. ¿Cómo son sus áreas?",

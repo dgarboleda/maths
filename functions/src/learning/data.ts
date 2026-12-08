@@ -206,7 +206,7 @@ export const DATA_LESSONS: Lesson[] = [
       "Agrupar datos en intervalos (rango, cantidad y amplitud), completar tablas con marca de clase y frecuencias acumuladas, y calcular la media, mediana y moda exactas.",
     purpose:
       "Cuando hay muchos datos distintos (como notas, estaturas o tiempos de todo un torneo), agruparlos en intervalos permite ver dónde se concentran y calcular sus medidas de tendencia central con precisión.",
-    prerequisites: ["tablas-frecuencia", "media-mediana-moda"],
+    prerequisites: ["tablas-frecuencia", "media-mediana-moda", "variables-discretas-continuas"],
     legacyModuleIds: [],
     visual: "grouped-data",
     vocabulary: [
