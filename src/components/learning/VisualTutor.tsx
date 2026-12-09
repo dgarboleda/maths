@@ -119,9 +119,9 @@ export function VisualTutor({ lessonId, autoStart = false }: { lessonId: string;
         <p className="text-xs font-bold uppercase tracking-wide text-cyan-300">
           Tutor visual · escena {index + 1} de {tutorial.scenes.length}
         </p>
-        <h4 id={`tutor-${lessonId}`} className="text-xl font-bold text-white outline-none">
+        <h3 id={`tutor-${lessonId}`} className="text-xl font-bold text-white outline-none">
           {tutorial.title}
-        </h4>
+        </h3>
         <p className="text-sm text-slate-400">Práctica guiada: no cuenta como comprobación ni suma estrellas.</p>
       </header>
 

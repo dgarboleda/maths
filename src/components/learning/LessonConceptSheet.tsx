@@ -72,6 +72,10 @@ export function ConceptAndLabSheet({
 
   return (
     <div className="space-y-6">
+      {/* La voz del tutor arranca al abrir la ficha: su reproductor tiene que
+          estar a la vista, no debajo de las ideas clave. */}
+      {hasVisualTutor(lesson.id) && <VisualTutor key={lesson.id} lessonId={lesson.id} autoStart />}
+
       <section aria-labelledby="ficha-ideas" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -151,9 +155,6 @@ export function ConceptAndLabSheet({
           </div>
         </div>
         <LearningVisual key={lesson.visual} kind={lesson.visual} />
-        {hasVisualTutor(lesson.id) && (
-          <VisualTutor key={lesson.id} lessonId={lesson.id} autoStart />
-        )}
       </section>
 
       {(lesson.vocabulary.length > 0 || lesson.commonErrors.length > 0) && (
