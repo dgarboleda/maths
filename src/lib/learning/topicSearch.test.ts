@@ -15,6 +15,10 @@ test("encuentra temas por su nombre escolar, sin tildes ni mayúsculas", () => {
   expect(ids("PITAGORAS")[0]).toBe("pitagoras");
   expect(ids("parabola")[0]).toBe("funcion-cuadratica");
   expect(ids("ecuacion de segundo grado")[0]).toBe("ecuaciones-cuadraticas");
+  expect(ids("ecuaciones de primer grado")).toEqual(
+    expect.arrayContaining(["ecuaciones-un-paso", "ecuaciones-dos-pasos", "ecuaciones-ambos-lados", "modelar-ecuaciones"]),
+  );
+  expect(ids("ecuaciones de primer grado")).not.toContain("ecuaciones-cuadraticas");
 });
 
 test("todas las palabras deben coincidir y se explica por qué aparece la clase", () => {
