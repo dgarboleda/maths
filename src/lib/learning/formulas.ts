@@ -207,6 +207,45 @@ const FORMULAS: Record<string, LessonFormula[]> = {
     { name: "Probabilidad condicional", expression: "P(A | B) = (casos con A y B)/(casos con B)", legend: "Se cuentan solo los casos en que ocurre B." },
     { name: "Independencia", expression: "independientes ⇔ P(A | B) = P(A)" },
   ],
+
+  // Clases de 2.º de secundaria (porcentajes sucesivos, regiones, circunferencias, esfera, variables)
+  "porcentajes-sucesivos": [
+    { name: "Factor de un aumento", expression: "factor = 1 + p/100", legend: "Un aumento de p % multiplica el precio por este factor." },
+    { name: "Factor de un descuento", expression: "factor = 1 − p/100", legend: "Un descuento de p % multiplica el precio por este factor." },
+    { name: "Cambios sucesivos", expression: "final = inicial × factor₁ × factor₂ × … × factorₙ", legend: "Los porcentajes no se suman: se multiplican los factores, en cualquier orden." },
+    { name: "Dos cambios sucesivos", expression: "final = inicial × (1 + p₁/100) × (1 + p₂/100)", legend: "p positivo si aumenta y negativo si es descuento." },
+    { name: "Variación única", expression: "variación = (factor total − 1) × 100 %", legend: "Positiva: aumento único equivalente. Negativa: descuento único equivalente." },
+    { name: "Descuento único (2 descuentos)", expression: "Dᵤ = D₁ + D₂ − (D₁ × D₂)/100", legend: "D₁ y D₂ en %; el resultado también está en %." },
+    { name: "Aumento único (2 aumentos)", expression: "Aᵤ = A₁ + A₂ + (A₁ × A₂)/100", legend: "A₁ y A₂ en %; el resultado también está en %." },
+    { name: "Problema inverso", expression: "inicial = final ÷ factor total", legend: "Para hallar el precio antes de los cambios." },
+  ],
+  "areas-sombreadas": [
+    { name: "Región sombreada", expression: "A(sombreada) = A(figura completa) − A(parte sin sombrear)", legend: "También se pueden sumar las partes sombreadas si están separadas." },
+    { name: "Rectángulo", expression: "A = b × h" },
+    { name: "Triángulo", expression: "A = (b × h)/2" },
+    { name: "Círculo", expression: "A = π × r²" },
+    { name: "Semicírculo", expression: "A = (π × r²)/2" },
+    { name: "Corona circular", expression: "A = π × (R² − r²)", legend: "R: radio exterior · r: radio interior." },
+  ],
+  circunferencias: [
+    { name: "Diámetro", expression: "d = 2 × r", legend: "La cuerda más larga es el diámetro." },
+    { name: "Longitud de la circunferencia", expression: "L = 2 × π × r" },
+    { name: "Longitud de un arco", expression: "L = (θ/360) × 2 × π × r", legend: "θ: ángulo central del arco, en grados." },
+    { name: "Ángulo inscrito", expression: "ángulo inscrito = (arco)/2", legend: "Un ángulo inscrito mide la mitad del arco que abarca." },
+    { name: "Tangente", expression: "PT² = OP² − r²", legend: "O: centro · P: punto exterior · T: punto de tangencia; el radio OT es perpendicular a la tangente." },
+    { name: "Cuerda", expression: "c = 2 × √(r² − d²)", legend: "c: cuerda · d: distancia del centro a la cuerda." },
+  ],
+  "area-esfera": [
+    { name: "Área de la esfera", expression: "A = 4 × π × r²", legend: "Equivale al área lateral del cilindro que la envuelve (altura 2r)." },
+    { name: "Media esfera (parte curva)", expression: "A = 2 × π × r²", legend: "Sin contar la base circular." },
+    { name: "Radio a partir del área", expression: "r = √(A/(4 × π))", legend: "Con A > 0." },
+  ],
+  "variables-discretas-continuas": [
+    { name: "Discreta o continua", expression: "se cuenta → discreta;  se mide → continua", legend: "Cualitativa: categorías. Cuantitativa: números." },
+    { name: "Frecuencia relativa", expression: "hᵢ = (fᵢ)/(n)", legend: "fᵢ: frecuencia absoluta · n: total de datos." },
+    { name: "Media (datos discretos)", expression: "media = (Σ xᵢ × fᵢ)/n" },
+    { name: "Marca de clase", expression: "xᵢ = (Lᵢ + Lₛ)/2", legend: "Valor que representa a un intervalo de una variable continua." },
+  ],
 };
 
 const input = (key: string, label: string, value: number) => ({ key, label, value });
@@ -242,6 +281,24 @@ const CALCS: Record<string, FormulaCalc> = {
   "datos-agrupados-intervalos#Marca de clase": { inputs: [input("li", "Lᵢ", 10), input("ls", "Lₛ", 20)], result: "xᵢ", compute: ({ li, ls }) => (ls > li ? (li + ls) / 2 : NaN) },
   "datos-agrupados-intervalos#Mediana exacta": { inputs: [input("li", "Lᵢ", 11), input("n", "n", 24), input("fant", "F_ant", 4), input("fi", "fᵢ", 10), input("A", "A", 3)], result: "Me", compute: ({ li, n, fant, fi, A }) => (fi > 0 && A > 0 && n > 0 ? li + ((n / 2 - fant) / fi) * A : NaN) },
   "datos-agrupados-intervalos#Moda exacta": { inputs: [input("li", "Lᵢ", 11), input("d1", "d₁", 6), input("d2", "d₂", 4), input("A", "A", 3)], result: "Mo", compute: ({ li, d1, d2, A }) => (d1 >= 0 && d2 >= 0 && d1 + d2 > 0 && A > 0 ? li + (d1 / (d1 + d2)) * A : NaN) },
+  "porcentajes-sucesivos#Dos cambios sucesivos": { inputs: [input("inicial", "inicial", 300), input("p1", "p₁ (%)", 20), input("p2", "p₂ (%)", -20)], result: "final", compute: ({ inicial, p1, p2 }) => (p1 > -100 && p2 > -100 ? inicial * (1 + p1 / 100) * (1 + p2 / 100) : NaN) },
+  "porcentajes-sucesivos#Variación única": { inputs: [input("f", "factor total", 0.72)], result: "variación (%)", compute: ({ f }) => (f > 0 ? (f - 1) * 100 : NaN) },
+  "porcentajes-sucesivos#Descuento único (2 descuentos)": { inputs: [input("d1", "D₁ (%)", 20), input("d2", "D₂ (%)", 10)], result: "Dᵤ (%)", compute: ({ d1, d2 }) => (d1 >= 0 && d1 <= 100 && d2 >= 0 && d2 <= 100 ? d1 + d2 - (d1 * d2) / 100 : NaN) },
+  "porcentajes-sucesivos#Aumento único (2 aumentos)": { inputs: [input("a1", "A₁ (%)", 20), input("a2", "A₂ (%)", 10)], result: "Aᵤ (%)", compute: ({ a1, a2 }) => (a1 >= 0 && a2 >= 0 ? a1 + a2 + (a1 * a2) / 100 : NaN) },
+  "porcentajes-sucesivos#Problema inverso": { inputs: [input("final", "final", 288), input("f", "factor total", 0.96)], result: "inicial", compute: ({ final, f }) => (f > 0 ? final / f : NaN) },
+  "areas-sombreadas#Círculo": { inputs: [input("r", "r", 5)], result: "A", compute: ({ r }) => (r >= 0 ? Math.PI * r * r : NaN) },
+  "areas-sombreadas#Semicírculo": { inputs: [input("r", "r", 5)], result: "A", compute: ({ r }) => (r >= 0 ? (Math.PI * r * r) / 2 : NaN) },
+  "areas-sombreadas#Corona circular": { inputs: [input("R", "R", 5), input("r", "r", 3)], result: "A", compute: ({ R, r }) => (r >= 0 && R > r ? Math.PI * (R * R - r * r) : NaN) },
+  "areas-sombreadas#Rectángulo": { inputs: [input("b", "b", 8), input("h", "h", 5)], result: "A", compute: ({ b, h }) => (b >= 0 && h >= 0 ? b * h : NaN) },
+  "areas-sombreadas#Triángulo": { inputs: [input("b", "b", 8), input("h", "h", 5)], result: "A", compute: ({ b, h }) => (b >= 0 && h >= 0 ? (b * h) / 2 : NaN) },
+  "circunferencias#Longitud de la circunferencia": { inputs: [input("r", "r", 5)], result: "L", compute: ({ r }) => (r >= 0 ? 2 * Math.PI * r : NaN) },
+  "circunferencias#Longitud de un arco": { inputs: [input("t", "θ (°)", 90), input("r", "r", 5)], result: "L", compute: ({ t, r }) => (t >= 0 && t <= 360 && r >= 0 ? (t / 360) * 2 * Math.PI * r : NaN) },
+  "circunferencias#Cuerda": { inputs: [input("r", "r", 5), input("d", "d", 3)], result: "c", compute: ({ r, d }) => (r > 0 && d >= 0 && d <= r ? 2 * Math.sqrt(r * r - d * d) : NaN) },
+  "area-esfera#Área de la esfera": { inputs: [input("r", "r", 3)], result: "A", compute: ({ r }) => (r >= 0 ? 4 * Math.PI * r * r : NaN) },
+  "area-esfera#Media esfera (parte curva)": { inputs: [input("r", "r", 3)], result: "A", compute: ({ r }) => (r >= 0 ? 2 * Math.PI * r * r : NaN) },
+  "area-esfera#Radio a partir del área": { inputs: [input("A", "A", 113.0973)], result: "r", compute: ({ A }) => (A > 0 ? Math.sqrt(A / (4 * Math.PI)) : NaN) },
+  "variables-discretas-continuas#Frecuencia relativa": { inputs: [input("f", "fᵢ", 6), input("n", "n", 24)], result: "hᵢ", compute: ({ f, n }) => (n > 0 && f >= 0 && f <= n ? f / n : NaN) },
+  "variables-discretas-continuas#Marca de clase": { inputs: [input("li", "Lᵢ", 10), input("ls", "Lₛ", 20)], result: "xᵢ", compute: ({ li, ls }) => (ls > li ? (li + ls) / 2 : NaN) },
 };
 
 /** Fórmulas de referencia de una clase (vacío si la clase no tiene). */

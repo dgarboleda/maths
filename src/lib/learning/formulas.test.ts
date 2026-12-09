@@ -80,3 +80,22 @@ test("la ayuda de un problema identifica la clase, sus prerrequisitos y la fórm
   expect(mixed).not.toHaveProperty("prerequisites");
   expect(mixed.relatedFormula).toBeUndefined();
 });
+
+test("las clases de 2.º de secundaria tienen formulario y calculadoras correctas", () => {
+  for (const id of ["porcentajes-sucesivos", "areas-sombreadas", "circunferencias", "area-esfera", "variables-discretas-continuas"])
+    expect(formulasFor(id).length, id).toBeGreaterThan(0);
+  const calc = (key: string) => formulaByKey(key)!.formula.calc!;
+  // 300 × 1,2 × 0,8 = 288: +20 % y −20 % no se anulan.
+  expect(calc("porcentajes-sucesivos#Dos cambios sucesivos").compute({ inicial: 300, p1: 20, p2: -20 })).toBeCloseTo(288);
+  expect(calc("porcentajes-sucesivos#Descuento único (2 descuentos)").compute({ d1: 20, d2: 10 })).toBe(28);
+  expect(calc("porcentajes-sucesivos#Aumento único (2 aumentos)").compute({ a1: 20, a2: 10 })).toBe(32);
+  expect(calc("porcentajes-sucesivos#Variación única").compute({ f: 0.72 })).toBeCloseTo(-28);
+  expect(calc("porcentajes-sucesivos#Problema inverso").compute({ final: 288, f: 0.96 })).toBeCloseTo(300);
+  expect(calc("areas-sombreadas#Corona circular").compute({ R: 5, r: 3 })).toBeCloseTo(16 * Math.PI);
+  expect(Number.isNaN(calc("areas-sombreadas#Corona circular").compute({ R: 3, r: 5 }))).toBe(true);
+  expect(calc("circunferencias#Cuerda").compute({ r: 5, d: 3 })).toBe(8);
+  expect(calc("circunferencias#Longitud de un arco").compute({ t: 90, r: 4 })).toBeCloseTo(2 * Math.PI);
+  expect(calc("area-esfera#Área de la esfera").compute({ r: 3 })).toBeCloseTo(36 * Math.PI);
+  expect(calc("area-esfera#Media esfera (parte curva)").compute({ r: 3 })).toBeCloseTo(18 * Math.PI);
+  expect(calc("variables-discretas-continuas#Frecuencia relativa").compute({ f: 6, n: 24 })).toBe(0.25);
+});
