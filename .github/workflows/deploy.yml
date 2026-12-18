@@ -38,6 +38,7 @@ jobs:
   desplegar:
     name: Desplegar (${{ inputs.parte }}) desde ${{ github.ref_name }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: production
     env:
       FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
