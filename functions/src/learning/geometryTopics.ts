@@ -267,12 +267,13 @@ export const FIGURE_LESSONS: Lesson[] = [
     visual: "angles",
     vocabulary: [
       { term: "Equilátero", meaning: "Triángulo con los tres lados iguales; sus tres ángulos miden 60°." },
-      { term: "Isósceles", meaning: "Triángulo con al menos dos lados iguales; los ángulos opuestos a ellos también son iguales." },
+      { term: "Isósceles", meaning: "Triángulo con exactamente dos lados iguales; los ángulos opuestos a ellos también son iguales." },
       { term: "Escaleno", meaning: "Triángulo con los tres lados distintos." },
       { term: "Acutángulo", meaning: "Triángulo con sus tres ángulos agudos (menores de 90°)." },
       { term: "Triángulo rectángulo", meaning: "Triángulo con un ángulo recto (de 90°)." },
       { term: "Obtusángulo", meaning: "Triángulo con un ángulo obtuso (mayor de 90°)." },
-      { term: "Paralelogramo", meaning: "Cuadrilátero con dos pares de lados paralelos: incluye rectángulos, rombos y cuadrados." },
+      { term: "Paralelogramo", meaning: "Cuadrilátero con dos pares de lados paralelos: cuadrados, rectángulos, rombos y romboides." },
+      { term: "Romboide", meaning: "Paralelogramo que no tiene ángulos rectos y cuyos lados vecinos son distintos." },
       { term: "Trapecio", meaning: "Cuadrilátero con un solo par de lados paralelos, llamados bases." },
       { term: "Trapezoide", meaning: "Cuadrilátero sin ningún par de lados paralelos." },
     ],
@@ -282,10 +283,10 @@ export const FIGURE_LESSONS: Lesson[] = [
         paragraphs: [
           "Por sus lados, un triángulo es equilátero, isósceles o escaleno. Para saberlo se comparan sus tres longitudes; en un dibujo, las marcas iguales señalan los lados que miden lo mismo.",
           "Equilátero: los tres lados son iguales. Sus tres ángulos también son iguales y miden 60° cada uno.",
-          "Isósceles: al menos dos lados son iguales. Los ángulos opuestos a esos lados, llamados ángulos de la base, también son iguales.",
+          "Isósceles: exactamente dos lados son iguales y el tercero es distinto. Los ángulos opuestos a los lados iguales, llamados ángulos de la base, también son iguales.",
           "Escaleno: los tres lados son distintos, y sus tres ángulos también.",
         ],
-        formula: "equilátero → 3 lados iguales;  isósceles → al menos 2 iguales;  escaleno → ninguno igual",
+        formula: "equilátero → 3 lados iguales;  isósceles → solo 2 iguales;  escaleno → ninguno igual",
         figures: [
           {
             figure: { kind: "triangle", shape: "equilateral", sides: ["5 cm", "5 cm", "5 cm"], angles: ["60°", "60°", "60°"], ticks: [0, 1, 2] },
@@ -331,12 +332,12 @@ export const FIGURE_LESSONS: Lesson[] = [
         paragraphs: [
           "Los cuadriláteros se clasifican por sus pares de lados paralelos. En todo cuadrilátero los cuatro ángulos suman 360°.",
           "Paralelogramo: dos pares de lados paralelos. Sus lados opuestos son iguales y sus ángulos opuestos, también.",
-          "Dentro de los paralelogramos, el rectángulo tiene cuatro ángulos rectos, el rombo tiene cuatro lados iguales y el cuadrado cumple las dos cosas.",
+          "Hay cuatro paralelogramos: el rectángulo tiene cuatro ángulos rectos; el rombo, cuatro lados iguales; el cuadrado cumple las dos cosas, y el romboide ninguna de las dos.",
           "Trapecio: un solo par de lados paralelos, llamados bases. Trapezoide: ningún par de lados paralelos.",
         ],
-        formula: "cuadrado ⊂ rectángulo ⊂ paralelogramo;  cuadrado ⊂ rombo ⊂ paralelogramo",
+        formula: "paralelogramos → cuadrado, rectángulo, rombo y romboide;  cuadrado ⊂ rectángulo;  cuadrado ⊂ rombo",
         figures: [
-          { figure: { kind: "polygon", shape: "parallelogram" }, caption: "Paralelogramo: dos pares de lados paralelos." },
+          { figure: { kind: "polygon", shape: "parallelogram" }, caption: "Romboide: paralelogramo sin ángulos rectos y con lados vecinos distintos." },
           { figure: { kind: "polygon", shape: "rectangle" }, caption: "Rectángulo: paralelogramo con cuatro ángulos rectos." },
           { figure: { kind: "polygon", shape: "rhombus" }, caption: "Rombo: paralelogramo con cuatro lados iguales." },
           { figure: { kind: "polygon", shape: "square" }, caption: "Cuadrado: cuatro lados iguales y cuatro ángulos rectos." },
