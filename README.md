@@ -44,7 +44,7 @@ npm run build                # Worker completo de OpenNext
 
 `test:integration`, `e2e` y `perf` arrancan/reutilizan emuladores. Para instalar el navegador: `npx playwright install --with-deps chromium`. Si ya existe uno en el sistema, define `PLAYWRIGHT_CHROMIUM_PATH`.
 
-La CI verifica las tres capas de pruebas, el empaquetado del Worker, las dependencias y los presupuestos de producción. `performance/budgets.json` establece límites de transferencia de JS, peso total y accesibilidad; Lighthouse conserva la sesión de prueba en juego/editor y sus informes se adjuntan al resultado. Las puntuaciones de rendimiento se conservan como diagnóstico, sin umbral temporal que haga inestable la CI.
+La CI verifica las tres capas de pruebas, el empaquetado del Worker, las dependencias y los presupuestos de producción. `performance/budgets.json` establece límites de transferencia de JS, peso total y accesibilidad. Miden el código propio: los chunks del SDK de Firebase se excluyen (su peso es fijo y el de Functions dependía de si había una llamada durante la auditoría) y tienen un tope aparte; Lighthouse conserva la sesión de prueba en juego/editor y sus informes se adjuntan al resultado. Las puntuaciones de rendimiento se conservan como diagnóstico, sin umbral temporal que haga inestable la CI.
 
 La auditoría bloquea vulnerabilidades altas/críticas en dependencias de ejecución y errores del servicio de auditoría. También guarda informes completos de herramientas de desarrollo en `security-reports/`, incluidos los avisos que todavía no tienen parche compatible.
 

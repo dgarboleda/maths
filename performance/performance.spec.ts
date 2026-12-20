@@ -21,6 +21,25 @@ const grupo = process.env.PERF_GRUPO;
 if (grupo && !GRUPOS[grupo]) throw new Error(`PERF_GRUPO desconocido: ${grupo}`);
 const toca = (name: keyof typeof budgets) => !grupo || GRUPOS[grupo].includes(name);
 
+/**
+ * Los presupuestos miden el código propio: se excluyen los chunks del SDK de
+ * Firebase (los que registran un paquete `@firebase/…`). Su peso es fijo por
+ * versión, y el de Functions solo entra en la medición si una llamada al
+ * servidor ocurre durante la auditoría, lo que hacía variar el resultado.
+ * Para que la exclusión no esconda crecimiento, el SDK tiene su propio tope.
+ */
+const FIREBASE_SDK = /["']@firebase\/[a-z-]+["']/;
+const FIREBASE_MAX_BYTES = 230_000;
+const firebaseChunks = new Map<string, boolean>();
+async function isFirebaseChunk(url: string) {
+  if (!firebaseChunks.has(url)) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`No se pudo leer ${url}: ${response.status}`);
+    firebaseChunks.set(url, FIREBASE_SDK.test(await response.text()));
+  }
+  return firebaseChunks.get(url)!;
+}
+
 test("presupuesto de producción: login, clase, aventura, nivel y editor con sesión real", async ({ baseURL }, testInfo) => {
   test.setTimeout(420_000);
   const probe = createServer();
@@ -53,11 +72,22 @@ test("presupuesto de producción: login, clase, aventura, nivel y editor con ses
       expect(result.lhr.runtimeError).toBeUndefined();
       const details = result.lhr.audits["resource-summary"].details;
       if (details?.type !== "table") throw new Error("Falta el resumen de recursos de Lighthouse.");
+      const requests = result.lhr.audits["network-requests"].details;
+      if (requests?.type !== "table") throw new Error("Faltan las peticiones de red de Lighthouse.");
+      let firebase = 0;
+      for (const item of requests.items) {
+        const url = String(item.url ?? "");
+        if (item.resourceType !== "Script" || !url.includes("/_next/static/chunks/")) continue;
+        if (await isFirebaseChunk(url)) firebase += Number(item.transferSize ?? 0);
+      }
       const size = (type: string) => {
         const value = details.items.find((item) => item.resourceType === type)?.transferSize;
-        return typeof value === "number" ? value : 0;
+        const bytes = typeof value === "number" ? value : 0;
+        return type === "script" || type === "total" ? bytes - firebase : bytes;
       };
-      console.log(`${name}: JS ${size("script")} B; total ${size("total")} B; accesibilidad ${result.lhr.categories.accessibility.score}`);
+      console.log(`${name}: JS ${size("script")} B; total ${size("total")} B; SDK de Firebase excluido ${firebase} B; accesibilidad ${result.lhr.categories.accessibility.score}`);
+      expect(firebase, "chunks del SDK de Firebase").toBeGreaterThan(0);
+      expect(firebase, "SDK de Firebase").toBeLessThanOrEqual(FIREBASE_MAX_BYTES);
       expect(size("script")).toBeGreaterThan(0);
       expect(size("script")).toBeLessThanOrEqual(budgets[name].scriptBytes);
       expect(size("total")).toBeLessThanOrEqual(budgets[name].totalBytes);
