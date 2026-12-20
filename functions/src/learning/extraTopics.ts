@@ -395,49 +395,93 @@ export const ANGLE_LESSONS: Lesson[] = [
       { term: "Complementarios", meaning: "Dos ángulos que suman 90°." },
       { term: "Suplementarios", meaning: "Dos ángulos que suman 180°." },
       { term: "Opuestos por el vértice", meaning: "Ángulos enfrentados al cruzarse dos rectas; son iguales." },
+      { term: "Ángulo interior", meaning: "Ángulo que forman dos lados vecinos de un polígono, medido por dentro." },
+      { term: "Polígono regular", meaning: "Polígono con todos sus lados iguales y todos sus ángulos iguales." },
     ],
     sections: [
       {
         title: "Relaciones entre ángulos",
         paragraphs: [
-          "Dos ángulos que forman una esquina recta suman 90°: son complementarios. Si forman una línea recta, suman 180°: son suplementarios.",
-          "Al cruzarse dos rectas, los ángulos opuestos por el vértice son iguales, porque ambos son suplementarios del mismo ángulo vecino.",
+          "Dos ángulos pueden estar relacionados por lo que suman o por su posición. Conocer la relación permite calcular uno a partir del otro, sin transportador.",
+          "Complementarios: suman 90°. Juntos forman una esquina recta.",
+          "Suplementarios: suman 180°. Juntos forman una línea recta.",
+          "Opuestos por el vértice: al cruzarse dos rectas, los ángulos enfrentados son iguales, porque los dos son suplementarios del mismo ángulo vecino.",
         ],
-        formula: "α + β = 90° (compl.);  α + β = 180° (supl.)",
+        formula: "complementarios → α + β = 90°;  suplementarios → α + β = 180°;  opuestos → α = β",
+        figures: [
+          {
+            figure: { kind: "angles", around: 90, parts: [{ deg: 30, label: "30°" }, { deg: 60, label: "60°" }] },
+            caption: "Complementarios: 30° + 60° = 90°.",
+          },
+          {
+            figure: { kind: "angles", around: 180, parts: [{ deg: 130, label: "130°" }, { deg: 50, label: "50°" }] },
+            caption: "Suplementarios: 130° + 50° = 180°.",
+          },
+          {
+            figure: { kind: "angles", around: 360, parts: [{ deg: 40, label: "40°" }, { deg: 140, label: "140°" }, { deg: 40, label: "40°" }, { deg: 140, label: "140°" }] },
+            caption: "Opuestos por el vértice: los dos de 40° son iguales, y también los dos de 140°.",
+          },
+        ],
       },
       {
         title: "Los ángulos de un triángulo suman 180°",
         paragraphs: [
-          "Si recortas los tres ángulos de un triángulo y los colocas juntos, forman una línea recta: 180°.",
-          "Con dos ángulos conocidos, el tercero es 180° menos su suma.",
+          "En todo triángulo, los tres ángulos interiores suman 180°.",
+          "Por qué: si recortas los tres ángulos y los colocas uno junto a otro, forman una línea recta, es decir, 180°.",
+          "Para qué: con dos ángulos conocidos, el tercero es 180° menos la suma de los otros dos.",
         ],
         formula: "α + β + γ = 180°",
+        figures: [
+          {
+            figure: { kind: "triangle", shape: "scalene", angles: ["70°", "50°", "60°"] },
+            caption: "Un triángulo con ángulos de 70°, 50° y 60°.",
+          },
+          {
+            figure: { kind: "angles", around: 180, parts: [{ deg: 70, label: "70°" }, { deg: 60, label: "60°" }, { deg: 50, label: "50°" }] },
+            caption: "Los mismos tres ángulos, uno junto a otro, forman una línea recta: 70° + 60° + 50° = 180°.",
+          },
+        ],
       },
       {
         title: "Polígonos: triángulos dentro",
         paragraphs: [
-          "Un polígono de n lados se divide desde un vértice en n − 2 triángulos. Sus ángulos interiores suman (n − 2) × 180°.",
+          "Para sumar los ángulos interiores de cualquier polígono, se divide en triángulos.",
+          "Desde un vértice, las diagonales dividen un polígono de n lados en n − 2 triángulos. Por eso sus ángulos interiores suman (n − 2) × 180°.",
           "En un polígono regular todos los ángulos son iguales: cada uno mide (n − 2) × 180° ÷ n.",
         ],
-        formula: "S = (n − 2) × 180°",
+        formula: "S = (n − 2) × 180°;  regular → cada ángulo = S ÷ n",
+        figures: [
+          { figure: { kind: "regular", sides: 4 }, caption: "Cuadrado: 4 − 2 = 2 triángulos → 360°. Cada ángulo, 360° ÷ 4 = 90°." },
+          { figure: { kind: "regular", sides: 5 }, caption: "Pentágono regular: 5 − 2 = 3 triángulos → 540°. Cada ángulo, 540° ÷ 5 = 108°." },
+          { figure: { kind: "regular", sides: 6 }, caption: "Hexágono regular: 6 − 2 = 4 triángulos → 720°. Cada ángulo, 720° ÷ 6 = 120°." },
+        ],
       },
     ],
     examples: [
-      ex("Un triángulo tiene ángulos de 48° y 75°. ¿Cuánto mide el tercero?", [
-        ["48° + 75° = 123°", "Sumamos los dos ángulos que conocemos."],
-        ["180° − 123° = 57°", "Los tres ángulos suman 180°: el tercero es lo que falta."],
-        ["48° + 75° + 57° = 180°", "Comprobación: los tres ángulos juntos forman un ángulo llano."],
-      ], "El tercer ángulo mide 57°."),
-      ex("¿Cuánto mide cada ángulo de un hexágono regular?", [
-        ["(6 − 2) × 180° = 720°", "Desde un vértice, las diagonales dividen el hexágono en 4 triángulos de 180° cada uno."],
-        ["720° ÷ 6 = 120°", "En un polígono regular los seis ángulos son iguales: repartimos la suma."],
-        ["120° × 6 = 720°", "Comprobación: seis ángulos de 120° recuperan la suma total."],
-      ], "Cada ángulo mide 120°."),
+      ex("Un ángulo mide 28°. ¿Cuánto miden su complementario y su suplementario?", [
+        ["90° − 28° = 62°", "El complementario es lo que le falta para llegar a 90°, una esquina recta."],
+        ["180° − 28° = 152°", "El suplementario es lo que le falta para llegar a 180°, una línea recta."],
+        ["152° − 62° = 90°", "Comprobación: el suplementario siempre mide 90° más que el complementario."],
+      ], "El complementario mide 62° y el suplementario, 152°.",
+      { kind: "angles", around: 90, parts: [{ deg: 28, label: "28°" }, { deg: 62, label: "?" }] }),
       ex("Dos rectas se cortan y uno de los ángulos mide 35°. ¿Cuánto miden los otros tres?", [
         ["180° − 35° = 145°", "El ángulo vecino forma con el de 35° una línea recta: son suplementarios."],
         ["Opuesto al de 35°: 35°", "Los ángulos opuestos por el vértice son iguales."],
         ["Opuesto al de 145°: 145°", "Comprobación: 35° + 145° + 35° + 145° = 360°, una vuelta completa."],
-      ], "Los ángulos miden 35°, 145°, 35° y 145°. Si el ángulo fuera parte de una esquina recta, su complementario sería 90° − 35° = 55°."),
+      ], "Los ángulos miden 35°, 145°, 35° y 145°.",
+      { kind: "angles", around: 360, parts: [{ deg: 35, label: "35°" }, { deg: 145, label: "?" }, { deg: 35, label: "?" }, { deg: 145, label: "?" }] }),
+      ex("Un triángulo tiene ángulos de 48° y 75°. ¿Cuánto mide el tercero?", [
+        ["48° + 75° = 123°", "Sumamos los dos ángulos que conocemos."],
+        ["180° − 123° = 57°", "Los tres ángulos suman 180°: el tercero es lo que falta."],
+        ["48° + 75° + 57° = 180°", "Comprobación: los tres ángulos juntos forman un ángulo llano."],
+      ], "El tercer ángulo mide 57°.",
+      { kind: "triangle", shape: "scalene", angles: ["48°", "75°", "?"] }),
+      ex("¿Cuánto mide cada ángulo de un hexágono regular?", [
+        ["(6 − 2) × 180° = 720°", "Desde un vértice, las diagonales dividen el hexágono en 4 triángulos de 180° cada uno."],
+        ["720° ÷ 6 = 120°", "En un polígono regular los seis ángulos son iguales: repartimos la suma."],
+        ["120° × 6 = 720°", "Comprobación: seis ángulos de 120° recuperan la suma total."],
+      ], "Cada ángulo mide 120°.",
+      { kind: "regular", sides: 6 }),
     ],
     diagnostic: [
       fig(n("d-1", "¿Cuánto es 180 − 65?", 115, ["Restamos por partes: 180 − 60 = 120.", "120 − 5 = 115. Comprobación: 115 + 65 = 180."], ["Resta por partes.", "180 − 60 = 120.", "120 − 5 = 115."]), { kind: "angles", around: 180, parts: [{ deg: 65, label: "65°" }, { deg: 115, label: "?" }] }),

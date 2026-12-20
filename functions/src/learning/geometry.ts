@@ -423,31 +423,75 @@ export const GEOMETRY_LESSONS: Lesson[] = [
     vocabulary: [
       { term: "Volumen", meaning: "Espacio que ocupa un cuerpo; se mide en unidades cúbicas: cm³, m³." },
       { term: "Capacidad", meaning: "Lo que cabe dentro; 1 dm³ = 1 L y 1 m³ = 1000 L." },
+      { term: "Prisma", meaning: "Cuerpo con dos bases poligonales iguales y paralelas unidas por caras rectangulares." },
+      { term: "Cilindro", meaning: "Cuerpo con dos bases circulares iguales y paralelas." },
     ],
     sections: [
       {
         title: "Capas iguales",
         paragraphs: [
-          "Un prisma rectangular de 4 × 3 × 2 cm tiene 4 × 3 = 12 cubitos en la base y 2 capas: 24 cm³.",
-          "En general, V = área de la base × altura, para cualquier prisma o cilindro.",
+          "El volumen de un prisma o de un cilindro se calcula igual: área de la base por altura.",
+          "Por qué: un prisma de 4 cm × 3 cm × 2 cm tiene 4 × 3 = 12 cubitos de 1 cm³ en la base y 2 capas iguales: 12 × 2 = 24 cm³.",
+          "Prisma rectangular: la base es un rectángulo, así que V = largo × ancho × altura. El cubo es el caso con las tres medidas iguales.",
+          "Prisma triangular: la base es un triángulo. Primero se calcula su área (base × altura ÷ 2) y luego se multiplica por la altura del prisma.",
         ],
         formula: "V = A(base) × h",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "prism", length: "4 cm", width: "3 cm", height: "2 cm" },
+            caption: "Prisma rectangular: 4 × 3 = 12 cm² de base y 2 cm de altura → 24 cm³.",
+          },
+          {
+            figure: { kind: "solid", shape: "cube", width: "3 cm" },
+            caption: "Cubo: las tres medidas son iguales → 3 × 3 × 3 = 27 cm³.",
+          },
+          {
+            figure: { kind: "solid", shape: "triangular-prism", length: "6 cm", height: "10 cm" },
+            caption: "Prisma triangular: si su base es un triángulo de 6 cm de base y 4 cm de altura, mide 12 cm² → 12 × 10 = 120 cm³.",
+          },
+        ],
       },
       {
         title: "El cilindro",
         paragraphs: [
-          "La base de un cilindro es un círculo: V = πr² × h. Con r = 1 m y h = 3 m, V ≈ 3,14 × 1 × 3 = 9,42 m³.",
-          "Duplicar la altura duplica el volumen; duplicar el radio lo multiplica por 4.",
+          "La base de un cilindro es un círculo de área πr², así que V = πr² × h.",
+          "Ejemplo corto: con r = 1 m y h = 3 m, V ≈ 3,14 × 1 × 3 = 9,42 m³.",
+          "El radio y la altura no influyen igual: duplicar la altura duplica el volumen; duplicar el radio lo multiplica por 4, porque el radio está al cuadrado.",
         ],
         formula: "V = πr²h",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "cylinder", radius: "1 m", height: "3 m" },
+            caption: "Cilindro: r = 1 m y h = 3 m → 3,14 × 1² × 3 = 9,42 m³.",
+          },
+          {
+            figure: { kind: "solid", shape: "cylinder", radius: "1 m", height: "6 m" },
+            caption: "Doble de altura: 3,14 × 1² × 6 = 18,84 m³, el doble.",
+          },
+          {
+            figure: { kind: "solid", shape: "cylinder", radius: "2 m", height: "3 m" },
+            caption: "Doble de radio: 3,14 × 2² × 3 = 37,68 m³, cuatro veces más.",
+          },
+        ],
       },
       {
         title: "Litros y metros cúbicos",
         paragraphs: [
-          "1 L ocupa 1 dm³. Como 1 m = 10 dm, 1 m³ = 10 × 10 × 10 = 1000 dm³ = 1000 L.",
-          "Convierte al final o al principio, pero mantén las mismas unidades en todas las medidas.",
+          "El volumen dice cuánto espacio ocupa un cuerpo y la capacidad, cuánto cabe dentro. Se relacionan así: 1 dm³ = 1 L.",
+          "Como 1 m = 10 dm, 1 m³ = 10 × 10 × 10 = 1000 dm³ = 1000 L.",
+          "Antes de multiplicar, todas las medidas deben estar en la misma unidad. Se puede convertir al principio o al final.",
         ],
         formula: "1 m³ = 1000 L;  1 dm³ = 1 L",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "cube", width: "1 dm" },
+            caption: "1 dm³ = 1 L: un cubo de 10 cm de lado contiene un litro.",
+          },
+          {
+            figure: { kind: "solid", shape: "cube", width: "1 m" },
+            caption: "1 m³ = 1000 L: dentro caben 10 × 10 × 10 cubos de 1 dm³.",
+          },
+        ],
       },
     ],
     examples: [
@@ -455,12 +499,14 @@ export const GEOMETRY_LESSONS: Lesson[] = [
         ["A(base) = 2 × 1,5 = 3 m²", "La base es un rectángulo de 2 m × 1,5 m: en el fondo caben 3 cubos de 1 m³."],
         ["V = 3 × 1 = 3 m³", "Con 1 m de altura hay una sola capa de esos cubos: base × altura."],
         ["3 × 1000 = 3000 L", "Cada metro cúbico contiene 1000 litros."],
-      ], "Caben 3000 L."),
+      ], "Caben 3000 L.",
+      { kind: "solid", shape: "prism", length: "2 m", width: "1,5 m", height: "1 m" }),
       ex("Un tanque cilíndrico tiene radio 2 m y altura 5 m. ¿Qué volumen tiene? (π ≈ 3,14)", [
         ["A(base) = 3,14 × 2² = 3,14 × 4 = 12,56 m²", "La base es un círculo de radio 2 m: π × r²."],
         ["V = 12,56 × 5 = 62,8 m³", "Apilamos 5 m de altura de esa base: área de la base × altura."],
         ["62,8 × 1000 = 62 800 L", "Cada metro cúbico son 1000 litros."],
-      ], "El tanque tiene 62,8 m³, es decir, unos 62 800 litros."),
+      ], "El tanque tiene 62,8 m³, es decir, unos 62 800 litros.",
+      { kind: "solid", shape: "cylinder", radius: "2 m", height: "5 m" }),
     ],
     diagnostic: [
       n("d-1", "¿Cuánto es 5 × 4 × 3?", 60, ["Se multiplica de dos en dos: 5 × 4 = 20.", "20 × 3 = 60. El orden de los factores no cambia el producto."], ["Multiplica de dos en dos.", "5 × 4 = 20.", "60."]),

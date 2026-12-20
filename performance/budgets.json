@@ -1,7 +1,7 @@
 {
-  "login": { "scriptBytes": 550000, "totalBytes": 700000, "accessibility": 0.95 },
-  "aprendizaje": { "scriptBytes": 575000, "totalBytes": 900000, "accessibility": 0.95 },
-  "aventura": { "scriptBytes": 650000, "totalBytes": 900000, "accessibility": 0.95 },
-  "juego": { "scriptBytes": 650000, "totalBytes": 900000, "accessibility": 0.95 },
-  "editor": { "scriptBytes": 700000, "totalBytes": 1000000, "accessibility": 0.95 }
+  "login": { "scriptBytes": 331000, "totalBytes": 481000, "accessibility": 0.95 },
+  "aprendizaje": { "scriptBytes": 356000, "totalBytes": 681000, "accessibility": 0.95 },
+  "aventura": { "scriptBytes": 431000, "totalBytes": 681000, "accessibility": 0.95 },
+  "juego": { "scriptBytes": 431000, "totalBytes": 681000, "accessibility": 0.95 },
+  "editor": { "scriptBytes": 481000, "totalBytes": 781000, "accessibility": 0.95 }
 }

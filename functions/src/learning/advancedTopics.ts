@@ -780,39 +780,78 @@ export const SOLID_LESSONS: Lesson[] = [
       {
         title: "Un tercio del prisma",
         paragraphs: [
-          "Una pirámide cabe exactamente tres veces en el prisma de la misma base y altura: si se llena de arena, tres pirámides llenan el prisma.",
-          "Por eso V = base × altura ÷ 3. Lo mismo vale para el cono respecto del cilindro.",
+          "La pirámide y el cono ocupan un tercio del prisma o del cilindro que tiene su misma base y su misma altura.",
+          "Por qué: si se llena una pirámide de arena y se vacía en el prisma, hacen falta exactamente tres para llenarlo.",
+          "Pirámide: V = área de la base × altura ÷ 3.",
+          "Cono: la base es un círculo, así que V = π × r² × h ÷ 3.",
         ],
         formula: "V_pirámide = B · h ÷ 3;  V_cono = π · r² · h ÷ 3",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "pyramid", length: "6 cm", width: "6 cm", height: "5 cm" },
+            caption: "Pirámide de base cuadrada: 6 × 6 × 5 ÷ 3 = 60 cm³.",
+          },
+          {
+            figure: { kind: "solid", shape: "prism", length: "6 cm", width: "6 cm", height: "5 cm" },
+            caption: "Prisma de la misma base y altura: 6 × 6 × 5 = 180 cm³, tres veces la pirámide.",
+          },
+          {
+            figure: { kind: "solid", shape: "cone", radius: "3 cm", height: "4 cm" },
+            caption: "Cono: 3,14 × 3² × 4 ÷ 3 = 37,68 cm³, un tercio del cilindro de igual base y altura.",
+          },
+        ],
       },
       {
         title: "La esfera",
         paragraphs: [
-          "Una esfera de radio r ocupa dos tercios del cilindro que la envuelve (radio r y altura 2r) → (2/3) · π · r² · 2r = (4/3) · π · r³.",
+          "La esfera no tiene base: su volumen depende solo del radio. V = 4 × π × r³ ÷ 3.",
+          "Por qué: una esfera de radio r ocupa dos tercios del cilindro que la envuelve (radio r y altura 2r) → (2/3) · π · r² · 2r = (4/3) · π · r³.",
           "Como el radio está al cubo, al duplicar el radio el volumen se multiplica por 2³ = 8.",
         ],
         formula: "V_esfera = 4 · π · r³ ÷ 3",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "sphere", radius: "3 cm" },
+            caption: "Esfera de radio 3 cm: 4 × 3,14 × 27 ÷ 3 = 113,04 cm³.",
+          },
+          {
+            figure: { kind: "solid", shape: "cylinder", radius: "3 cm", height: "6 cm" },
+            caption: "Cilindro que la envuelve: 3,14 × 9 × 6 = 169,56 cm³. La esfera ocupa sus 2/3.",
+          },
+          {
+            figure: { kind: "solid", shape: "sphere", radius: "6 cm" },
+            caption: "Radio doble (6 cm): 904,32 cm³, ocho veces más.",
+          },
+        ],
       },
       {
         title: "Medidas y unidades",
         paragraphs: [
-          "Usamos π ≈ 3,14. Las longitudes deben estar en la misma unidad; el volumen queda en unidades cúbicas (cm³, m³).",
-          "1 dm³ = 1 litro y 1 m³ = 1000 litros: así se pasa de volumen a capacidad.",
+          "Para calcular un volumen, todas las longitudes deben estar en la misma unidad; el resultado queda en unidades cúbicas (cm³, m³). Usamos π ≈ 3,14.",
+          "Para pasar de volumen a capacidad: 1 dm³ = 1 litro y 1 m³ = 1000 litros.",
         ],
         formula: "1 m³ = 1000 L",
       },
     ],
     examples: [
+      ex("Una tienda de campaña tiene forma de pirámide de base cuadrada, de 2 m de lado y 1,5 m de altura. ¿Cuánto aire encierra?", [
+        ["Base: 2 × 2 = 4 m²", "La base es un cuadrado de 2 m de lado."],
+        ["Prisma: 4 × 1,5 = 6 m³", "Base por altura daría el prisma de igual base y altura."],
+        ["Pirámide: 6 ÷ 3 = 2 m³", "La pirámide ocupa un tercio de ese prisma."],
+      ], "La tienda encierra 2 m³ de aire.",
+      { kind: "solid", shape: "pyramid", length: "2 m", width: "2 m", height: "1,5 m" }),
       ex("Calcula el volumen de un cono de radio 3 cm y altura 8 cm (π ≈ 3,14).", [
         ["Base: 3,14 · 3² = 28,26 cm²", "El área de la base circular es π · r²."],
         ["Cilindro: 28,26 · 8 = 226,08 cm³", "Base por altura daría el cilindro de igual base y altura."],
         ["Cono: 226,08 ÷ 3 = 75,36 cm³", "El cono ocupa un tercio de ese cilindro."],
-      ], "El cono tiene unos 75,36 cm³."),
+      ], "El cono tiene unos 75,36 cm³.",
+      { kind: "solid", shape: "cone", radius: "3 cm", height: "8 cm" }),
       ex("Un tanque esférico tiene 3 m de radio. ¿Cuántos litros caben?", [
         ["V = 4 · 3,14 · 3³ ÷ 3", "Fórmula de la esfera con r = 3."],
         ["V = 4 · 3,14 · 27 ÷ 3 = 113,04 m³", "27 ÷ 3 = 9; 4 · 3,14 · 9 = 113,04."],
         ["113,04 · 1000 = 113 040 L", "Cada metro cúbico son 1000 litros."],
-      ], "Caben unos 113 040 litros."),
+      ], "Caben unos 113 040 litros.",
+      { kind: "solid", shape: "sphere", radius: "3 m" }),
     ],
     diagnostic: [
       fig(n("d-1", "¿Cuál es el área de un círculo de radio 2? Usa π ≈ 3,14.", 12.56, ["El área del círculo es π × r²: con r = 2, r² = 2 × 2 = 4.", "3,14 · 4 = 12,56."], ["El área es π · r².", "2² = 4.", "3,14 · 4."]), { kind: "circle", radius: "2" }),

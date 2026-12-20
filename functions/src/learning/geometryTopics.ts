@@ -267,38 +267,96 @@ export const FIGURE_LESSONS: Lesson[] = [
     visual: "angles",
     vocabulary: [
       { term: "Equilátero", meaning: "Triángulo con los tres lados iguales; sus tres ángulos miden 60°." },
-      { term: "Isósceles", meaning: "Triángulo con al menos dos lados iguales; los ángulos opuestos a ellos también son iguales." },
+      { term: "Isósceles", meaning: "Triángulo con exactamente dos lados iguales; los ángulos opuestos a ellos también son iguales." },
       { term: "Escaleno", meaning: "Triángulo con los tres lados distintos." },
-      { term: "Paralelogramo", meaning: "Cuadrilátero con dos pares de lados paralelos: incluye rectángulos, rombos y cuadrados." },
+      { term: "Acutángulo", meaning: "Triángulo con sus tres ángulos agudos (menores de 90°)." },
+      { term: "Triángulo rectángulo", meaning: "Triángulo con un ángulo recto (de 90°)." },
+      { term: "Obtusángulo", meaning: "Triángulo con un ángulo obtuso (mayor de 90°)." },
+      { term: "Paralelogramo", meaning: "Cuadrilátero con dos pares de lados paralelos: cuadrados, rectángulos, rombos y romboides." },
+      { term: "Romboide", meaning: "Paralelogramo que no tiene ángulos rectos y cuyos lados vecinos son distintos." },
       { term: "Trapecio", meaning: "Cuadrilátero con un solo par de lados paralelos, llamados bases." },
+      { term: "Trapezoide", meaning: "Cuadrilátero sin ningún par de lados paralelos." },
     ],
     sections: [
       {
         title: "Triángulos según sus lados",
         paragraphs: [
-          "Equilátero: tres lados iguales y tres ángulos de 60°. Isósceles: al menos dos lados iguales, y los ángulos opuestos a esos lados también son iguales. Escaleno: tres lados distintos.",
-          "Si un isósceles tiene un ángulo desigual de 40°, los otros dos se reparten 180° − 40° = 140°, así que miden 70° cada uno.",
+          "Por sus lados, un triángulo es equilátero, isósceles o escaleno. Para saberlo se comparan sus tres longitudes; en un dibujo, las marcas iguales señalan los lados que miden lo mismo.",
+          "Equilátero: los tres lados son iguales. Sus tres ángulos también son iguales y miden 60° cada uno.",
+          "Isósceles: exactamente dos lados son iguales y el tercero es distinto. Los ángulos opuestos a los lados iguales, llamados ángulos de la base, también son iguales.",
+          "Escaleno: los tres lados son distintos, y sus tres ángulos también.",
         ],
-        formula: "equilátero → 3 lados iguales;  isósceles → 2 iguales;  escaleno → ninguno igual",
+        formula: "equilátero → 3 lados iguales;  isósceles → solo 2 iguales;  escaleno → ninguno igual",
+        figures: [
+          {
+            figure: { kind: "triangle", shape: "equilateral", sides: ["5 cm", "5 cm", "5 cm"], angles: ["60°", "60°", "60°"], ticks: [0, 1, 2] },
+            caption: "Equilátero: tres lados de 5 cm y tres ángulos de 60°.",
+          },
+          {
+            figure: { kind: "triangle", shape: "isosceles", sides: ["6 cm", "8 cm", "8 cm"], angles: ["68°", "68°", "44°"], ticks: [1, 2] },
+            caption: "Isósceles: dos lados de 8 cm. Los ángulos de la base, A y B, miden lo mismo (68°).",
+          },
+          {
+            figure: { kind: "triangle", shape: "scalene", sides: ["7 cm", "6 cm", "5 cm"] },
+            caption: "Escaleno: lados de 7 cm, 6 cm y 5 cm; no hay dos iguales.",
+          },
+        ],
       },
       {
         title: "Triángulos según sus ángulos",
         paragraphs: [
-          "Acutángulo: los tres ángulos son agudos (menores de 90°). Rectángulo: tiene un ángulo recto. Obtusángulo: tiene un ángulo obtuso (mayor de 90°).",
-          "Un triángulo no puede tener dos ángulos rectos ni dos obtusos: los tres ángulos suman 180°, y dos de 90° ya llegarían a 180° sin dejar nada para el tercero.",
+          "Por sus ángulos, un triángulo es acutángulo, rectángulo u obtusángulo. Basta con mirar su ángulo mayor.",
+          "Acutángulo: los tres ángulos son agudos, es decir, miden menos de 90°.",
+          "Rectángulo: tiene un ángulo recto, de 90°.",
+          "Obtusángulo: tiene un ángulo obtuso, mayor de 90°.",
+          "Un triángulo no puede tener dos ángulos rectos ni dos obtusos: los tres suman 180°, y dos de 90° ya llegarían a 180° sin dejar nada para el tercero. Por eso todo triángulo tiene al menos dos ángulos agudos.",
         ],
         formula: "α + β + γ = 180°",
+        figures: [
+          {
+            figure: { kind: "triangle", shape: "scalene", angles: ["65°", "45°", "70°"] },
+            caption: "Acutángulo: 65°, 45° y 70°. Los tres son menores de 90°.",
+          },
+          {
+            figure: { kind: "triangle", shape: "right", angles: ["90°", "35°", "55°"] },
+            caption: "Rectángulo: el ángulo A mide 90°; los otros dos suman 90°.",
+          },
+          {
+            figure: { kind: "triangle", shape: "obtuse", angles: ["25°", "125°", "30°"] },
+            caption: "Obtusángulo: el ángulo B mide 125°, más de 90°.",
+          },
+        ],
       },
       {
         title: "Cuadriláteros",
         paragraphs: [
-          "Paralelogramo: dos pares de lados paralelos; sus lados opuestos y sus ángulos opuestos son iguales. El rectángulo tiene cuatro ángulos rectos, el rombo cuatro lados iguales y el cuadrado, las dos cosas.",
-          "Trapecio: un solo par de lados paralelos. Trapezoide: ningún par. En todo cuadrilátero los ángulos suman 360°.",
+          "Los cuadriláteros se clasifican por sus pares de lados paralelos. En todo cuadrilátero los cuatro ángulos suman 360°.",
+          "Paralelogramo: dos pares de lados paralelos. Sus lados opuestos son iguales y sus ángulos opuestos, también.",
+          "Hay cuatro paralelogramos: el rectángulo tiene cuatro ángulos rectos; el rombo, cuatro lados iguales; el cuadrado cumple las dos cosas, y el romboide ninguna de las dos.",
+          "Trapecio: un solo par de lados paralelos, llamados bases. Trapezoide: ningún par de lados paralelos.",
         ],
-        formula: "cuadrado ⊂ rectángulo ⊂ paralelogramo;  cuadrado ⊂ rombo ⊂ paralelogramo",
+        formula: "paralelogramos → cuadrado, rectángulo, rombo y romboide;  cuadrado ⊂ rectángulo;  cuadrado ⊂ rombo",
+        figures: [
+          { figure: { kind: "polygon", shape: "parallelogram" }, caption: "Romboide: paralelogramo sin ángulos rectos y con lados vecinos distintos." },
+          { figure: { kind: "polygon", shape: "rectangle" }, caption: "Rectángulo: paralelogramo con cuatro ángulos rectos." },
+          { figure: { kind: "polygon", shape: "rhombus" }, caption: "Rombo: paralelogramo con cuatro lados iguales." },
+          { figure: { kind: "polygon", shape: "square" }, caption: "Cuadrado: cuatro lados iguales y cuatro ángulos rectos." },
+          { figure: { kind: "polygon", shape: "trapezoid" }, caption: "Trapecio: un solo par de lados paralelos (las bases)." },
+          { figure: { kind: "polygon", shape: "kite" }, caption: "Trapezoide: ningún par de lados paralelos." },
+        ],
       },
     ],
     examples: [
+      ex(
+        "Un triángulo tiene ángulos de 45°, 45° y 90°. ¿Cómo se clasifica por sus ángulos y por sus lados?",
+        [
+          ["mayor → 90° → rectángulo", "Por sus ángulos se mira el mayor: mide exactamente 90°, así que es un triángulo rectángulo."],
+          ["45° = 45° → dos lados iguales", "Si dos ángulos son iguales, los lados opuestos a ellos también lo son: tiene dos lados iguales."],
+          ["isósceles rectángulo", "Se nombra con las dos clasificaciones a la vez: isósceles por sus lados y rectángulo por sus ángulos."],
+        ],
+        "Es un triángulo isósceles rectángulo: el mismo triángulo tiene un nombre por sus lados y otro por sus ángulos.",
+        { kind: "triangle", shape: "right", angles: ["90°", "45°", "45°"] },
+      ),
       ex(
         "Un triángulo isósceles tiene un ángulo de 50° entre sus dos lados iguales. ¿Cuánto miden los otros dos?",
         [
@@ -307,6 +365,7 @@ export const FIGURE_LESSONS: Lesson[] = [
           ["50°, 65° y 65°", "Comprobación → 50° + 65° + 65° = 180°. Todos son agudos: es un isósceles acutángulo."],
         ],
         "Los otros dos ángulos miden 65° cada uno.",
+        { kind: "triangle", shape: "isosceles", angles: ["?", "?", "50°"], ticks: [1, 2] },
       ),
       ex(
         "Un paralelogramo tiene un ángulo de 70°. ¿Cuánto miden los demás?",
@@ -316,6 +375,7 @@ export const FIGURE_LESSONS: Lesson[] = [
           ["70°, 110°, 70° y 110°", "Comprobación → 70° + 110° + 70° + 110° = 360°."],
         ],
         "Con un solo ángulo de un paralelogramo se conocen los cuatro.",
+        { kind: "polygon", shape: "parallelogram", angles: ["70°", "?", "?", "?"] },
       ),
     ],
     diagnostic: [
@@ -859,26 +919,59 @@ export const AREA_LESSONS: Lesson[] = [
       {
         title: "Desplegar el cuerpo",
         paragraphs: [
-          "Si se corta una caja por sus aristas y se abre, queda una figura plana: su desarrollo. El área de la superficie es el área de esa figura.",
-          "Un prisma recto tiene dos bases iguales y caras laterales rectangulares; un cilindro tiene dos círculos y un rectángulo que se enrolla.",
+          "Si se corta un cuerpo por sus aristas y se abre sobre la mesa, queda una figura plana: su desarrollo. El área de la superficie es el área de esa figura.",
+          "Prisma recto: dos bases iguales y caras laterales rectangulares, tantas como lados tiene la base.",
+          "Cilindro: dos círculos iguales y un rectángulo que se enrolla entre ellos.",
         ],
         formula: "área total = área lateral + 2 × área de la base",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "prism", length: "5 cm", width: "4 cm", height: "3 cm" },
+            caption: "Prisma rectangular (caja): 2 bases de 5 × 4 y 4 caras laterales rectangulares.",
+          },
+          {
+            figure: { kind: "solid", shape: "triangular-prism" },
+            caption: "Prisma triangular: 2 bases triangulares y 3 caras laterales rectangulares.",
+          },
+          {
+            figure: { kind: "solid", shape: "cylinder", radius: "4 cm", height: "10 cm" },
+            caption: "Cilindro: 2 círculos de radio 4 cm y 1 rectángulo enrollado de 10 cm de alto.",
+          },
+        ],
       },
       {
         title: "Área lateral: perímetro por altura",
         paragraphs: [
-          "Las caras laterales de un prisma recto, puestas en fila, forman un rectángulo cuyo largo es el perímetro de la base y cuyo alto es la altura del prisma.",
-          "En el cilindro, ese rectángulo mide 2πr de largo, la longitud de la circunferencia, y h de alto.",
+          "El área lateral es la suma de las caras que no son bases. Se calcula de una vez: perímetro de la base × altura.",
+          "Prisma recto: las caras laterales, puestas en fila, forman un rectángulo cuyo largo es el perímetro de la base y cuyo alto es la altura del prisma.",
+          "Cilindro: el rectángulo enrollado mide 2πr de largo, la longitud de la circunferencia, y h de alto.",
         ],
         formula: "área lateral = perímetro de la base × h;  cilindro → 2πr × h",
+        figures: [
+          {
+            figure: { kind: "polygon", shape: "rectangle", base: "18 cm", height: "3 cm" },
+            caption: "Caja de 5 × 4 × 3: sus caras laterales en fila forman un rectángulo de 5 + 4 + 5 + 4 = 18 cm por 3 cm → 54 cm².",
+          },
+          {
+            figure: { kind: "polygon", shape: "rectangle", base: "2πr", height: "h" },
+            caption: "Cilindro: el lateral desenrollado es un rectángulo de 2πr por h.",
+          },
+        ],
       },
       {
         title: "Superficie o volumen",
         paragraphs: [
-          "El área se mide en unidades cuadradas (cm², m²) y dice cuánto material cubre el cuerpo. El volumen se mide en unidades cúbicas y dice cuánto cabe dentro.",
+          "Área y volumen miden cosas distintas: el área, cuánto material cubre el cuerpo; el volumen, cuánto cabe dentro.",
+          "Área: unidades cuadradas (cm², m²). Volumen: unidades cúbicas (cm³, m³).",
           "Una caja de 2 cm por 3 cm por 4 cm tiene un volumen de 24 cm³ y una superficie de 2 × (6 + 8 + 12) = 52 cm².",
         ],
         formula: "caja → A = 2(ab + ac + bc);  V = a × b × c",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "prism", length: "4 cm", width: "3 cm", height: "2 cm" },
+            caption: "Caja de 4 × 3 × 2 cm: 52 cm² de superficie (material) y 24 cm³ de volumen (lo que cabe).",
+          },
+        ],
       },
     ],
     examples: [
@@ -890,6 +983,7 @@ export const AREA_LESSONS: Lesson[] = [
           ["40 + 54 = 94 cm²", "Sumamos todas las caras. Comprobación → el perímetro de la base es 18 y 18 × 3 = 54 de área lateral."],
         ],
         "La caja tiene 94 cm² de superficie.",
+        { kind: "solid", shape: "prism", length: "5 cm", width: "4 cm", height: "3 cm" },
       ),
       ex(
         "Una lata cilíndrica tiene 4 cm de radio y 10 cm de altura. ¿Cuánto material lleva? Usa π ≈ 3,14.",
@@ -899,6 +993,7 @@ export const AREA_LESSONS: Lesson[] = [
           ["251,2 + 100,48 = 351,68 cm²", "Sumamos el área lateral y la de las bases."],
         ],
         "La lata lleva unos 351,68 cm² de lámina.",
+        { kind: "solid", shape: "cylinder", radius: "4 cm", height: "10 cm" },
       ),
     ],
     diagnostic: [

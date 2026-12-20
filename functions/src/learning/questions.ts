@@ -1,4 +1,5 @@
 import type { Example, Intent, Question } from "./types";
+import type { Figure } from "./figures";
 import { columnTrace, fmt } from "./algorithms/columns";
 import { multiplyTrace } from "./algorithms/multiplication";
 import { checkFactorWork, factorTrace, factorWorkFeedback } from "./algorithms/factors";
@@ -173,11 +174,13 @@ export function example(
   prompt: string,
   steps: [string, string][],
   conclusion: string,
+  figure?: Figure,
 ): Example {
   return {
     prompt,
     steps: steps.map(([math, why]) => ({ math, why })),
     conclusion,
+    ...(figure && { figure }),
   };
 }
 

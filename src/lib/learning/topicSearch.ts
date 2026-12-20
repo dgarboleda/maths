@@ -64,7 +64,7 @@ const SCHOOL_NAMES: Record<string, string[]> = {
   "fracciones-algebraicas": ["expresiones racionales", "simplificar fracciones"],
   logaritmos: ["log", "logaritmo decimal", "exponente"],
   "sistema-metrico": ["unidades de medida", "conversión de unidades", "kilogramos", "litros", "metros"],
-  "clasificacion-figuras": ["tipos de triángulos", "isósceles", "equilátero", "escaleno", "cuadriláteros", "paralelogramos"],
+  "clasificacion-figuras": ["tipos de triángulos", "isósceles", "equilátero", "escaleno", "cuadriláteros", "paralelogramos", "romboide"],
   "rectas-paralelas": ["ángulos alternos", "ángulos correspondientes", "secante", "perpendiculares"],
   "areas-sombreadas": ["área sombreada", "región sombreada", "marco", "corona circular", "figuras compuestas", "esquinas", "ventana con semicírculo"],
   "porcentajes-sucesivos": ["descuentos sucesivos", "aumentos sucesivos", "factor multiplicativo", "descuento único", "aumento único", "porcentaje sobre porcentaje"],
