@@ -13,7 +13,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { MathText } from "@/components/MathText";
-import { getLessonSummary, type Lesson } from "@/lib/learning/core";
+import { getLessonSummary, type Lesson, type SectionFigure } from "@/lib/learning/core";
 import { selfExplains } from "@/lib/learning/selfExplanation";
 import { primaryButton, secondaryButton } from "./LearningShell";
 import { LearningVisual } from "./LearningVisual";
@@ -26,6 +26,30 @@ const VisualTutor = dynamic(
   () => import("./VisualTutor").then((module) => module.VisualTutor),
   { ssr: false, loading: () => <p role="status">Preparando el tutor visual…</p> },
 );
+
+// Solo las clases con figuras descargan el dibujo (presupuesto de JS).
+const QuestionFigure = dynamic(
+  () => import("./QuestionFigure").then((module) => module.QuestionFigure),
+  { loading: () => <p role="status">Preparando la figura…</p> },
+);
+
+/** Un caso dibujado de cada tipo que define la sección, con su rótulo. */
+function SectionFigures({ figures }: { figures: SectionFigure[] }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-3" aria-label="Ejemplos dibujados">
+      {figures.map(({ figure, caption }) => (
+        <li key={caption}>
+          <figure className="space-y-1.5">
+            <QuestionFigure figure={figure} />
+            <figcaption className="text-pretty text-sm leading-snug text-slate-200">
+              <MathText text={caption} />
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const IDEA_ACCENTS = [
   {
@@ -99,8 +123,10 @@ export function ConceptAndLabSheet({
         <div className="grid gap-4 md:grid-cols-2">
           {lesson.sections.map((section, index) => {
             const accent = IDEA_ACCENTS[index % IDEA_ACCENTS.length];
+            // Las figuras necesitan el ancho completo para verse en fila.
             const spanFull =
-              lesson.sections.length % 2 === 1 && index === lesson.sections.length - 1;
+              Boolean(section.figures?.length) ||
+              (lesson.sections.length % 2 === 1 && index === lesson.sections.length - 1);
             return (
               <article
                 key={section.title}
@@ -125,6 +151,7 @@ export function ConceptAndLabSheet({
                       </p>
                     ))}
                   </div>
+                  {section.figures && <SectionFigures figures={section.figures} />}
                 </div>
                 <p
                   className={`overflow-x-auto rounded-xl border px-4 py-3 text-base font-bold sm:text-lg ${accent.formula}`}
@@ -309,6 +336,11 @@ export function WorkedExamplesSheet({
             <h4 className="font-display text-lg font-bold leading-snug text-white sm:text-xl">
               <MathText text={example.prompt} />
             </h4>
+            {example.figure && (
+              <figure>
+                <QuestionFigure figure={example.figure} />
+              </figure>
+            )}
             {example.column ? (
               <OperationExample key={index} spec={example.column} />
             ) : (

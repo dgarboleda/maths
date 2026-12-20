@@ -53,6 +53,20 @@ export interface Example {
   conclusion: string;
   /** Ejemplo animado columna a columna, con la estrategia que elija el alumno. */
   column?: ColumnSpec;
+  /** Figura con los datos del enunciado (ver `figures.ts`). */
+  figure?: Figure;
+}
+/** Figura rotulada que ilustra una idea de la clase (un caso de cada tipo). */
+export interface SectionFigure {
+  figure: Figure;
+  caption: string;
+}
+export interface LessonSection {
+  title: string;
+  paragraphs: string[];
+  formula: string;
+  /** Un ejemplo dibujado de cada caso que define la sección. */
+  figures?: SectionFigure[];
 }
 export type Visual =
   | "fraction"
@@ -138,7 +152,7 @@ export interface Lesson {
   prerequisites: string[];
   legacyModuleIds: string[];
   vocabulary: { term: string; meaning: string }[];
-  sections: { title: string; paragraphs: string[]; formula: string }[];
+  sections: LessonSection[];
   visual: Visual;
   examples: Example[];
   diagnostic: Question[];
