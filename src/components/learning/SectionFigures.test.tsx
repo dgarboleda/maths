@@ -41,6 +41,17 @@ describe("Figuras de las ideas y de los ejemplos", () => {
     expect(byAngles.paragraphs.slice(1, 4).map((p) => p.split(":")[0])).toEqual(["Acutángulo", "Rectángulo", "Obtusángulo"]);
   });
 
+  test("ángulos dibuja cada relación y cada polígono en el orden del texto", () => {
+    const lesson = LESSONS.find((item) => item.id === "angulos")!;
+    const [relations, triangle, polygons] = lesson.sections;
+    const kinds = ["Complementarios", "Suplementarios", "Opuestos por el vértice"];
+    expect(relations.figures?.map((item) => item.caption.split(":")[0])).toEqual(kinds);
+    expect(relations.paragraphs.slice(1).map((p) => p.split(":")[0])).toEqual(kinds);
+    expect(triangle.figures).toHaveLength(2);
+    expect(polygons.figures?.map((item) => item.figure.kind === "regular" && item.figure.sides)).toEqual([4, 5, 6]);
+    expect(lesson.examples.every((example) => example.figure)).toBe(true);
+  });
+
   test("se dibujan sin coordenadas inválidas ni violaciones axe", async () => {
     for (const { id, figure } of [...SECTION_FIGURES, ...EXAMPLE_FIGURES]) {
       const { container, unmount } = render(<QuestionFigure figure={figure} />);
