@@ -919,26 +919,59 @@ export const AREA_LESSONS: Lesson[] = [
       {
         title: "Desplegar el cuerpo",
         paragraphs: [
-          "Si se corta una caja por sus aristas y se abre, queda una figura plana: su desarrollo. El área de la superficie es el área de esa figura.",
-          "Un prisma recto tiene dos bases iguales y caras laterales rectangulares; un cilindro tiene dos círculos y un rectángulo que se enrolla.",
+          "Si se corta un cuerpo por sus aristas y se abre sobre la mesa, queda una figura plana: su desarrollo. El área de la superficie es el área de esa figura.",
+          "Prisma recto: dos bases iguales y caras laterales rectangulares, tantas como lados tiene la base.",
+          "Cilindro: dos círculos iguales y un rectángulo que se enrolla entre ellos.",
         ],
         formula: "área total = área lateral + 2 × área de la base",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "prism", length: "5 cm", width: "4 cm", height: "3 cm" },
+            caption: "Prisma rectangular (caja): 2 bases de 5 × 4 y 4 caras laterales rectangulares.",
+          },
+          {
+            figure: { kind: "solid", shape: "triangular-prism" },
+            caption: "Prisma triangular: 2 bases triangulares y 3 caras laterales rectangulares.",
+          },
+          {
+            figure: { kind: "solid", shape: "cylinder", radius: "4 cm", height: "10 cm" },
+            caption: "Cilindro: 2 círculos de radio 4 cm y 1 rectángulo enrollado de 10 cm de alto.",
+          },
+        ],
       },
       {
         title: "Área lateral: perímetro por altura",
         paragraphs: [
-          "Las caras laterales de un prisma recto, puestas en fila, forman un rectángulo cuyo largo es el perímetro de la base y cuyo alto es la altura del prisma.",
-          "En el cilindro, ese rectángulo mide 2πr de largo, la longitud de la circunferencia, y h de alto.",
+          "El área lateral es la suma de las caras que no son bases. Se calcula de una vez: perímetro de la base × altura.",
+          "Prisma recto: las caras laterales, puestas en fila, forman un rectángulo cuyo largo es el perímetro de la base y cuyo alto es la altura del prisma.",
+          "Cilindro: el rectángulo enrollado mide 2πr de largo, la longitud de la circunferencia, y h de alto.",
         ],
         formula: "área lateral = perímetro de la base × h;  cilindro → 2πr × h",
+        figures: [
+          {
+            figure: { kind: "polygon", shape: "rectangle", base: "18 cm", height: "3 cm" },
+            caption: "Caja de 5 × 4 × 3: sus caras laterales en fila forman un rectángulo de 5 + 4 + 5 + 4 = 18 cm por 3 cm → 54 cm².",
+          },
+          {
+            figure: { kind: "polygon", shape: "rectangle", base: "2πr", height: "h" },
+            caption: "Cilindro: el lateral desenrollado es un rectángulo de 2πr por h.",
+          },
+        ],
       },
       {
         title: "Superficie o volumen",
         paragraphs: [
-          "El área se mide en unidades cuadradas (cm², m²) y dice cuánto material cubre el cuerpo. El volumen se mide en unidades cúbicas y dice cuánto cabe dentro.",
+          "Área y volumen miden cosas distintas: el área, cuánto material cubre el cuerpo; el volumen, cuánto cabe dentro.",
+          "Área: unidades cuadradas (cm², m²). Volumen: unidades cúbicas (cm³, m³).",
           "Una caja de 2 cm por 3 cm por 4 cm tiene un volumen de 24 cm³ y una superficie de 2 × (6 + 8 + 12) = 52 cm².",
         ],
         formula: "caja → A = 2(ab + ac + bc);  V = a × b × c",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "prism", length: "4 cm", width: "3 cm", height: "2 cm" },
+            caption: "Caja de 4 × 3 × 2 cm: 52 cm² de superficie (material) y 24 cm³ de volumen (lo que cabe).",
+          },
+        ],
       },
     ],
     examples: [
@@ -950,6 +983,7 @@ export const AREA_LESSONS: Lesson[] = [
           ["40 + 54 = 94 cm²", "Sumamos todas las caras. Comprobación → el perímetro de la base es 18 y 18 × 3 = 54 de área lateral."],
         ],
         "La caja tiene 94 cm² de superficie.",
+        { kind: "solid", shape: "prism", length: "5 cm", width: "4 cm", height: "3 cm" },
       ),
       ex(
         "Una lata cilíndrica tiene 4 cm de radio y 10 cm de altura. ¿Cuánto material lleva? Usa π ≈ 3,14.",
@@ -959,6 +993,7 @@ export const AREA_LESSONS: Lesson[] = [
           ["251,2 + 100,48 = 351,68 cm²", "Sumamos el área lateral y la de las bases."],
         ],
         "La lata lleva unos 351,68 cm² de lámina.",
+        { kind: "solid", shape: "cylinder", radius: "4 cm", height: "10 cm" },
       ),
     ],
     diagnostic: [

@@ -249,24 +249,48 @@ export const SPHERE_LESSONS: Lesson[] = [
       {
         title: "Cuatro círculos máximos",
         paragraphs: [
-          "Al cortar una esfera por su centro se obtiene un círculo máximo de área πr². Arquímedes demostró que la superficie de la esfera es exactamente cuatro veces esa área.",
-          "Por eso la fórmula es 4πr². Con r = 5 cm y π ≈ 3,14, la superficie mide 4 × 3,14 × 25 = 314 cm².",
+          "La superficie de una esfera de radio r mide 4πr²: cuatro veces el área de su círculo máximo.",
+          "Círculo máximo: el que se obtiene al cortar la esfera por su centro. Tiene el mismo radio que la esfera y su área es πr².",
+          "Por qué cuatro: Arquímedes demostró que la superficie de la esfera es exactamente cuatro veces el área de ese círculo.",
+          "Ejemplo corto: con r = 5 cm y π ≈ 3,14, la superficie mide 4 × 3,14 × 25 = 314 cm².",
         ],
         formula: "A(esfera) = 4 × π × r²",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "sphere", radius: "5 cm" },
+            caption: "Esfera de radio 5 cm: 4 × 3,14 × 25 = 314 cm².",
+          },
+          {
+            figure: { kind: "circle", radius: "5 cm" },
+            caption: "Su círculo máximo: 3,14 × 25 = 78,5 cm². Cuatro de ellos suman 314 cm².",
+          },
+        ],
       },
       {
         title: "La esfera dentro de un cilindro",
         paragraphs: [
-          "Si una esfera de radio r se encaja en un cilindro de radio r y altura 2r, el área lateral del cilindro es 2πr × 2r = 4πr²: la misma que la superficie de la esfera.",
+          "La superficie de la esfera es igual al área lateral del cilindro que la envuelve.",
+          "Ese cilindro tiene radio r y altura 2r: su área lateral es 2πr × 2r = 4πr², la misma que la de la esfera.",
           "Como el radio está al cuadrado, duplicar el radio multiplica la superficie por 4, no por 2.",
         ],
         formula: "cilindro que la envuelve → 2 × π × r × 2r = 4 × π × r²",
+        figures: [
+          {
+            figure: { kind: "solid", shape: "cylinder", radius: "5 cm", height: "10 cm" },
+            caption: "Cilindro que envuelve la esfera de radio 5 cm: 2 × 3,14 × 5 × 10 = 314 cm² de área lateral.",
+          },
+          {
+            figure: { kind: "solid", shape: "sphere", radius: "10 cm" },
+            caption: "Radio doble (10 cm): 4 × 3,14 × 100 = 1256 cm², cuatro veces más.",
+          },
+        ],
       },
       {
         title: "Media esfera y radio desconocido",
         paragraphs: [
-          "La parte curva de una media esfera es la mitad: 2πr². Si se incluye la base circular, se suma πr² y el total es 3πr².",
-          "Para hallar el radio, divide la superficie entre 4π y saca la raíz cuadrada del resultado.",
+          "La fórmula 4πr² también sirve para media esfera y para hallar el radio.",
+          "Media esfera: la parte curva es la mitad, 2πr². Si se incluye la base circular, se suma πr² y el total es 3πr².",
+          "Radio desconocido: se divide la superficie entre 4π y se saca la raíz cuadrada del resultado.",
         ],
         formula: "media esfera (parte curva) → A = 2 × π × r²;  radio → r² = A ÷ (4 × π)",
       },
@@ -280,6 +304,7 @@ export const SPHERE_LESSONS: Lesson[] = [
           ["1808,64 cm²", "Comprobación → es cuatro veces el círculo máximo: 3,14 × 144 = 452,16 y 4 × 452,16 = 1808,64."],
         ],
         "Se necesitan unos 1808,64 cm² de cuero.",
+        { kind: "solid", shape: "sphere", radius: "12 cm" },
       ),
       ex(
         "Una esfera tiene una superficie de 452,16 cm². ¿Cuánto mide su radio? Usa π ≈ 3,14.",
@@ -289,6 +314,7 @@ export const SPHERE_LESSONS: Lesson[] = [
           ["r = 6 cm", "La raíz cuadrada de 36 es 6, porque 6 × 6 = 36."],
         ],
         "El radio mide 6 cm.",
+        { kind: "solid", shape: "sphere", radius: "?" },
       ),
     ],
     diagnostic: [

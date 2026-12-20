@@ -52,6 +52,18 @@ describe("Figuras de las ideas y de los ejemplos", () => {
     expect(lesson.examples.every((example) => example.figure)).toBe(true);
   });
 
+  test("las clases de sólidos dibujan cada cuerpo y cada ejemplo", () => {
+    const solids = (id: string) => {
+      const lesson = LESSONS.find((item) => item.id === id)!;
+      expect(lesson.examples.every((example) => example.figure), id).toBe(true);
+      return lesson.sections.flatMap((section) => section.figures ?? []).map(({ figure }) => figure.kind === "solid" && figure.shape);
+    };
+    expect(solids("volumen")).toEqual(expect.arrayContaining(["prism", "cube", "triangular-prism", "cylinder"]));
+    expect(solids("area-superficie")).toEqual(expect.arrayContaining(["prism", "triangular-prism", "cylinder"]));
+    expect(solids("volumen-conos-esferas")).toEqual(expect.arrayContaining(["pyramid", "prism", "cone", "sphere", "cylinder"]));
+    expect(solids("area-esfera")).toEqual(expect.arrayContaining(["sphere", "cylinder"]));
+  });
+
   test("se dibujan sin coordenadas inválidas ni violaciones axe", async () => {
     for (const { id, figure } of [...SECTION_FIGURES, ...EXAMPLE_FIGURES]) {
       const { container, unmount } = render(<QuestionFigure figure={figure} />);
